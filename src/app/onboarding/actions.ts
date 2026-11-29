@@ -39,17 +39,19 @@ export async function createBusiness(_: FormState, formData: FormData): Promise<
   if (parsed.data.promoCode && !promo) return { fieldErrors: { promoCode: ["That code isn't valid or has expired."] }, values: raw };
   if (promo?.plan && promo.plan !== parsed.data.interval) return { fieldErrors: { promoCode: [`This code is for the ${promo.plan === "year" ? "yearly" : promo.plan === "month" ? "monthly" : "3-year"} plan. Choose that plan to use it.`] }, values: raw };
 
-  // Optional logo: validate size and real file signature before creating anything.
+  // Optional logo. A logo that is too big or not a real image must never stop the shop being created: it is skipped, and the shop is told
+  // (?logo=failed) to add it later in Settings > Booking page.
+  let logoFailed = false;
   let logo: { bytes: Uint8Array; type: keyof typeof LOGO_TYPES } | null = null;
   const file = formData.get("logo");
   if (file instanceof File && file.size > 0) {
     if (file.size > LOGO_MAX_BYTES) {
-      return { fieldErrors: { logo: ["Logo must be 2 MB or smaller"] }, values: raw };
+      logoFailed = true;
+    } else {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const type = sniffLogoType(bytes);
+      if (type) logo = { bytes, type }; else logoFailed = true;
     }
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const type = sniffLogoType(bytes);
-    if (!type) return { fieldErrors: { logo: ["Use a PNG, JPEG or WebP image"] }, values: raw };
-    logo = { bytes, type };
   }
 
   const { data: businessId, error } = await supabase.rpc("create_business", {
@@ -73,7 +75,6 @@ export async function createBusiness(_: FormState, formData: FormData): Promise<
   // Tell us a new shop has signed up (after the response; a failure here never affects the shop).
   after(() => alertNewShop({ name: parsed.data.name, slug: parsed.data.slug, ownerName: parsed.data.ownerName, email: parsed.data.email, phone: parsed.data.phone, seats: parsed.data.seats, interval: parsed.data.interval, promoCode: promo ? `${promo.code} (${promo.days} days)` : undefined }));
 
-  let logoFailed = false;
   if (logo) {
     const path = `${businessId}/logo-${crypto.randomUUID()}.${LOGO_TYPES[logo.type]}`;
     const up = await supabase.storage.from("logos").upload(path, logo.bytes, {

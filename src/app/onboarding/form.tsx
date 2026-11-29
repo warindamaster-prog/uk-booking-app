@@ -8,6 +8,7 @@ import { formatPence } from "@/lib/money";
 import { grossPence, isValidSeats, isValidSmsPacks, PRICING, pricePence, smsPackPricePence, threeYearSavingVsMonthlyPence, vatPence, yearlySavingPence, type PlanInterval } from "@/lib/pricing";
 import { slugify } from "@/lib/slug";
 import { useT } from "@/lib/i18n/client";
+import { shrinkImage } from "@/lib/shrink-image";
 
 const STEP1_FIELDS = ["name", "slug", "ownerName", "email", "phone", "logo"];
 const STEP1_REQUIRED: Record<string, string> = {
@@ -85,6 +86,15 @@ export function OnboardingForm({ siteHost, noTrial = false, smsEnabled = false, 
         <p className="rounded-lg border border-stone-200 bg-[#f7f8f4] px-3 py-3">{t("Europe/London (UK time)")}</p>
       </div>
       <Field label="Logo (optional)" name="logo" type="file" accept="image/png,image/jpeg,image/webp"
+        onChange={async (ev) => {
+          // A phone photo is often several MB: shrink it here so the form is not rejected for size.
+          const input = ev.currentTarget;
+          const f = input.files?.[0];
+          if (!f) return;
+          const small = await shrinkImage(f, 512, 400_000);
+          if (small !== f) { const dt = new DataTransfer(); dt.items.add(small); input.files = dt.files; }
+          setLocal((l) => Object.fromEntries(Object.entries(l).filter(([k]) => k !== "logo")));
+        }}
         hint="PNG, JPEG or WebP, up to 2 MB." errors={e.logo} />
         <button type="button" onClick={next} className="min-h-12 w-full rounded-lg bg-[#34553e] px-4 py-3 text-base font-semibold text-white transition hover:bg-[#25422e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#397451] focus-visible:ring-offset-2">{t("Continue")} →</button>
       </div>
