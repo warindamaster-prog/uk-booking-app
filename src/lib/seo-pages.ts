@@ -82,7 +82,7 @@ export const BUSINESS_PAGES: BusinessPage[] = [
     lead: "Short appointments, busy days and several barbers: clients pick a barber and a time, and your day view shows who is where. No more answering the same \"are you free at 5?\" message.",
     problems: [
       { title: "Lots of short appointments", text: "Give each service its real length, such as 30 minutes for a haircut or 45 for a cut and beard trim. The booking page offers only times that fit, in 15-minute steps." },
-      { title: "Walk-ins and bookings together", text: "Block time for walk-ins by giving a barber shorter working hours or a day off, and take bookings in the rest." },
+      { title: "Walk-ins and bookings together", text: "Add a walk-in to the diary yourself and that time is blocked straight away, so nobody can book over it online. Everyone else books the rest." },
       { title: "Regulars who want their barber", text: "Clients choose their barber, or \"Anyone\" for the first free chair." },
     ],
     example: [

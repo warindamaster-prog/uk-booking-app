@@ -158,6 +158,22 @@ describe("shop colour mono (0023)", () => {
   });
 });
 
+describe("a booking added by hand", () => {
+  const add = (start: string, minutes: number, token: string) => db.query(
+    `insert into bookings(business_id,staff_id,service_id,customer_id,starts_at,ends_at,buffer_before_minutes,buffer_after_minutes,status,service_name,duration_minutes,price_pence,deposit_pence,deposit_status,cancel_token_hash)
+     values($1,$2,$3,$4,$5::timestamptz,$5::timestamptz + ($6::int * interval '1 minute'),0,0,'confirmed','Massage',$6::int,4000,0,'none',decode(md5($7),'hex'))`,
+    [bizA, staffA, svc, cus, start, minutes, token]);
+  it("blocks the time like any other booking: nobody can book over it", async () => {
+    await add("2031-03-04T14:00:00Z", 60, "hand-1");
+    await expect(add("2031-03-04T14:30:00Z", 60, "hand-2")).rejects.toThrow(/no_double_booking|conflicting key|exclusion/i);
+    await add("2031-03-04T15:00:00Z", 60, "hand-3"); // straight after is fine
+  });
+  it("lets a customer have no email (a walk-in)", async () => {
+    const r = await db.query<{ id: string }>(`insert into customers(business_id,name,email,phone) values($1,'Walk-in',null,null) returning id`, [bizA]);
+    expect(r.rows[0].id).toBeTruthy();
+  });
+});
+
 describe("set_working_hours / set_staff_services", () => {
   const S = "00000000-0000-0000-0000-00000000000c";
   let staffS: string;
