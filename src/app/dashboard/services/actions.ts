@@ -3,12 +3,24 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireOwner } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { zodState, type FormState } from "@/lib/form";
 import { parsePounds } from "@/lib/money";
 import { serviceSchema, uuid } from "@/lib/validation/catalog";
 
+/** A new service is offered by the owner's own team-member row straight away, so a one-person shop does not have to tick it on the Staff page. */
+async function offerByOwner(businessId: string, ownerUserId: string, serviceId: string): Promise<void> {
+  try {
+    const db = createAdminClient();
+    const { data: mine } = await db.from("staff").select("id").eq("business_id", businessId).eq("user_id", ownerUserId).is("deleted_at", null).maybeSingle();
+    if (mine) await db.from("staff_services").upsert({ business_id: businessId, staff_id: mine.id, service_id: serviceId }, { onConflict: "staff_id,service_id", ignoreDuplicates: true });
+  } catch (e) {
+    console.error("could not offer the new service by the owner", e instanceof Error ? e.message : e); // the owner can still tick it on the Staff page
+  }
+}
+
 export async function saveService(_: FormState, formData: FormData): Promise<FormState> {
-  const { supabase, business } = await requireOwner();
+  const { supabase, business, user } = await requireOwner();
 
   const raw: Record<string, string> = {};
   for (const k of ["name", "description", "duration", "bufferBefore", "bufferAfter", "price", "deposit"]) {
@@ -28,9 +40,15 @@ export async function saveService(_: FormState, formData: FormData): Promise<For
     price_pence: v.price, deposit_pence: v.deposit, active: v.active,
   };
 
-  const { error } = id?.success
-    ? await supabase.from("services").update(row).eq("id", id.data).eq("business_id", business.id)
-    : await supabase.from("services").insert({ ...row, business_id: business.id });
+  let newServiceId: string | null = null;
+  let error: { message?: string } | null;
+  if (id?.success) {
+    ({ error } = await supabase.from("services").update(row).eq("id", id.data).eq("business_id", business.id));
+  } else {
+    const res = await supabase.from("services").insert({ ...row, business_id: business.id }).select("id").single();
+    error = res.error;
+    newServiceId = res.data?.id ?? null;
+  }
   if (error) {
     const levelClash = error.message?.includes("deposit_above_level_price");
     return {
@@ -40,6 +58,7 @@ export async function saveService(_: FormState, formData: FormData): Promise<For
     };
   }
 
+  if (newServiceId) await offerByOwner(business.id, user.id, newServiceId);
   revalidatePath("/dashboard/services");
   redirect("/dashboard/services");
 }
