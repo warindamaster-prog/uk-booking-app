@@ -1279,3 +1279,18 @@ describe("shop colour", () => {
     await expect(as(uid, email, () => db.query(`update businesses set accent_color='green' where id=$1`, [id]))).rejects.toThrow(/check/i); // green is stored as null
   });
 });
+
+describe("promo_redemptions (migration 0025)", () => {
+  it("lets an email be recorded once, whatever the code", async () => {
+    await db.query(`insert into promo_redemptions(email, code) values ('a@example.com', 'EMCHAMBER')`);
+    await expect(db.query(`insert into promo_redemptions(email, code) values ('a@example.com', 'OTHER')`)).rejects.toThrow(/unique/i);
+    await db.query(`insert into promo_redemptions(email, code) values ('b@example.com', 'EMCHAMBER')`);
+  });
+  it("keeps emails lower-case", async () => {
+    await expect(db.query(`insert into promo_redemptions(email, code) values ('C@Example.com', 'X1')`)).rejects.toThrow(/check/i);
+  });
+  it("is not readable or writable by shop users", async () => {
+    await expect(as(A, "a@x.com", () => db.query(`select * from promo_redemptions`))).rejects.toThrow(/permission denied/i);
+    await expect(as(A, "a@x.com", () => db.query(`insert into promo_redemptions(email, code) values ('z@example.com', 'ZZ')`))).rejects.toThrow(/permission denied/i);
+  });
+});

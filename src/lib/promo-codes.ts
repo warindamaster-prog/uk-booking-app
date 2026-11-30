@@ -30,3 +30,20 @@ export function trialDaysForCode(typed: string, now: Date = new Date(), setting:
   if (found.lastDay && today > found.lastDay) return null;
   return { code: found.code, days: found.days, plan: found.plan };
 }
+
+/**
+ * The form of an email address used to remember who has used a promotion code: lower case, and for Gmail also without dots and without
+ * a "+tag" (all of those reach the same mailbox), so the same person cannot use a code twice by typing the address a little differently.
+ */
+export function promoEmailKey(email: string): string {
+  const e = email.trim().toLowerCase();
+  const at = e.lastIndexOf("@");
+  if (at < 1) return e;
+  let local = e.slice(0, at);
+  let domain = e.slice(at + 1);
+  if (domain === "gmail.com" || domain === "googlemail.com") {
+    domain = "gmail.com";
+    local = local.split("+")[0].replace(/\./g, "");
+  }
+  return `${local}@${domain}`;
+}

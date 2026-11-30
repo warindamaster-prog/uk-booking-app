@@ -73,3 +73,9 @@ A shop asks for its money back within 14 days (contact@wpprecisionsystems.co.uk)
 2. Put the shop's billing back by hand in Supabase (`business_billing`): `status` = 'trialing' (if its trial has not ended) or 'canceled', `current_period_end` = null, `paid_this_period_pence` = 0, and `prepaid_payment_intent_id`, `prepaid_paid_at`, `prepaid_notice_sent_at` = null. The plan choice and team size can stay. Ask the assistant to do this; it needs no code.
 3. Tell the shop. Stripe keeps its own fee.
 Note: a credit note with a refund on a Checkout-created invoice has not been tried yet in Live.
+
+## Promotion codes (30 Nov 2026)
+- Codes live in the Vercel setting `TRIAL_CODES`, format `CODE:trial days:last day:plan` (comma between codes). Set on 30 Nov 2026: `EMCHAMBER:90:2027-11-30:year` (East Midlands Chamber members: 90-day trial, yearly plan only).
+- One use per email: migration 0025 adds `promo_redemptions` (unique email, server-only). At sign-up the sign-in email and the contact email are both recorded (Gmail dots and +tags ignored, see `promoEmailKey`); a repeat is refused with "This email address has already used a promotion code." If creating the shop fails, the record is taken back.
+- To let someone use a code again (support request): `delete from promo_redemptions where email = '<normalised email>'`.
+- Not covered: a different email address (cannot be prevented).

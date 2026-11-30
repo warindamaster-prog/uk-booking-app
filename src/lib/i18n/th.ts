@@ -1,5 +1,6 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "This email address has already used a promotion code.": "อีเมลนี้เคยใช้โค้ดโปรโมชั่นแล้ว",
  "Reserved": "จองไว้",
  "Coming up": "การจองถัดไป",
  "Select date": "เลือกวันที่",

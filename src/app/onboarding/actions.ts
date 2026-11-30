@@ -3,7 +3,7 @@
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { alertNewShop } from "@/lib/new-shop-alert";
-import { trialDaysForCode } from "@/lib/promo-codes";
+import { promoEmailKey, trialDaysForCode } from "@/lib/promo-codes";
 import { requireUser } from "@/lib/auth";
 import { noTrialMode } from "@/lib/billing";
 import { smsPacksEnabled } from "@/lib/sms-switch";
@@ -15,7 +15,7 @@ import {
 } from "@/lib/validation/business";
 
 export async function createBusiness(_: FormState, formData: FormData): Promise<FormState> {
-  const { supabase } = await requireUser();
+  const { supabase, user } = await requireUser();
 
   const raw = {
     name: String(formData.get("name") ?? ""),
@@ -54,6 +54,21 @@ export async function createBusiness(_: FormState, formData: FormData): Promise<
     }
   }
 
+  // A promotion code can be used once per email address (the sign-in address and the contact address are both checked). The addresses are
+  // recorded before the shop is made; if making the shop fails, the record is taken back so the code is not lost.
+  const promoEmails = promo ? [...new Set([user.email, parsed.data.email].filter((x): x is string => !!x).map(promoEmailKey))] : [];
+  if (promo) {
+    const { error: usedError } = await createAdminClient().from("promo_redemptions").insert(promoEmails.map((email) => ({ email, code: promo.code })));
+    if (usedError) {
+      if (usedError.code === "23505") return { fieldErrors: { promoCode: ["This email address has already used a promotion code."] }, values: raw };
+      console.error("could not record the promotion code", usedError.message);
+      return { error: "Something went wrong creating your business. Please try again.", values: raw };
+    }
+  }
+  const takeBackPromo = async () => {
+    if (promoEmails.length) await createAdminClient().from("promo_redemptions").delete().in("email", promoEmails).is("business_id", null);
+  };
+
   const { data: businessId, error } = await supabase.rpc("create_business", {
     p_name: parsed.data.name,
     p_slug: parsed.data.slug,
@@ -65,11 +80,17 @@ export async function createBusiness(_: FormState, formData: FormData): Promise<
     p_sms_packs: parsed.data.smsPacks,
   });
   if (error) {
+    await takeBackPromo();
     if (error.code === "23505") {
       return { fieldErrors: { slug: ["That web address is taken. Try another."] }, values: raw };
     }
     if (error.code === "P0001") redirect("/dashboard");
     return { error: "Something went wrong creating your business. Please try again.", values: raw };
+  }
+
+  if (promoEmails.length) {
+    const { error: linkError } = await createAdminClient().from("promo_redemptions").update({ business_id: businessId }).in("email", promoEmails).is("business_id", null);
+    if (linkError) console.error("could not link the promotion code record to the shop", linkError.message);
   }
 
   // Tell us a new shop has signed up (after the response; a failure here never affects the shop).

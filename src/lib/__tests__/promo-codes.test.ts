@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePromoCodes, trialDaysForCode } from "../promo-codes";
+import { parsePromoCodes, promoEmailKey, trialDaysForCode } from "../promo-codes";
 
 const setting = "EMCHAMBER:90:2027-11-30:year, FRIEND:120 ,bad,X:0,TOOLONG:9999,BAD DATE:90:soon,ODD:90::weekly";
 const now = new Date("2026-12-01T12:00:00Z");
@@ -21,5 +21,18 @@ describe("promotion codes for a longer trial", () => {
     expect(trialDaysForCode("", now, setting)).toBeNull();
     expect(trialDaysForCode("EMCHAMBER", new Date("2027-12-01T00:00:00Z"), setting)).toBeNull();
     expect(trialDaysForCode("EMCHAMBER", new Date("2027-11-30T23:00:00Z"), setting)).not.toBeNull(); // the last day still counts
+  });
+});
+
+describe("promoEmailKey", () => {
+  it("lower-cases and trims", () => {
+    expect(promoEmailKey("  Lily@Example.COM ")).toBe("lily@example.com");
+  });
+  it("treats Gmail dots, +tags and googlemail.com as the same mailbox", () => {
+    expect(promoEmailKey("Li.Ly+promo@gmail.com")).toBe("lily@gmail.com");
+    expect(promoEmailKey("lily@googlemail.com")).toBe("lily@gmail.com");
+  });
+  it("keeps dots and +tags for other providers (they can be different mailboxes)", () => {
+    expect(promoEmailKey("li.ly+a@example.com")).toBe("li.ly+a@example.com");
   });
 });
