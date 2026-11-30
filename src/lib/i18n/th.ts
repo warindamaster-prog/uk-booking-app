@@ -1,5 +1,7 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "Open this day in Schedule": "เปิดวันนี้ในหน้า Schedule",
+ "Close": "ปิด",
  "Shortest notice for a new booking": "ต้องจองล่วงหน้าอย่างน้อย",
  "Customers cannot book a time that starts sooner than this. Times already earlier today are never offered.": "ลูกค้าจองเวลาที่เริ่มเร็วกว่านี้ไม่ได้ เวลาที่ผ่านไปแล้วของวันนี้จะไม่แสดงเลย",
  "No minimum: customers can book right up to the start": "ไม่กำหนดขั้นต่ำ ลูกค้าจองได้จนถึงเวลาเริ่ม",

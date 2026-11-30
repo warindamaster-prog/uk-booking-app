@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BookingCard } from "@/components/booking-card";
 import { BlockedTime } from "@/components/blocked-time";
 import { blocksOnDay } from "@/lib/day-timeline";
+import { DayPopup } from "@/components/day-popup";
 import { CopyLink } from "@/components/copy-link";
 import { groupByLocalDay } from "@/lib/calendar";
 import { fetchBookings, LIVE_STATUSES, type BookingView } from "@/lib/dashboard/bookings";
@@ -58,14 +59,15 @@ export async function MonthSchedule({ ctx, params, publicUrl }: { ctx: Ctx; para
     ? people.filter((p) => dayStatus({ day: d, tz, workingWeekdays: new Set([1, 2, 3, 4, 5, 6, 7]), timeOff: timeOff.filter((o) => o.staff_id === p.id) }) === "off").map((p) => p.name)
     : [];
 
-  const selectedDay = params.day && isValidYmd(params.day) && days.includes(params.day) ? params.day : days.includes(today) ? today : days[0];
+  // A popup opens only when a day was clicked (?day=). Without it the page shows no selected day.
+  const selectedDay = params.day && isValidYmd(params.day) && days.includes(params.day) ? params.day : null;
   const qs = (m: string, day?: string) => `?month=${m}${picked && role === "owner" ? `&staff=${picked.id}` : ""}${day ? `&day=${day}` : ""}#${SCHEDULE_ANCHOR}`;
   const dayHref = (d: string) => `/dashboard/calendar?view=day&date=${d}${picked ? `&staff=${picked.id}` : ""}`;
   const pill = "inline-flex min-h-11 items-center justify-center rounded-lg border border-[color:var(--brand-line,#e1e7d8)] bg-white px-3 text-sm font-medium text-[color:var(--brand-muted,#415044)] hover:bg-[color:var(--brand-softer,#f2f5ed)]";
-  const selectedRows: BookingView[] = byDay.get(selectedDay) ?? [];
+  const selectedRows: BookingView[] = selectedDay ? byDay.get(selectedDay) ?? [] : [];
   const todayRows: BookingView[] = byDay.get(today) ?? [];
   const todayBlocks = blocksOnDay(timeOff, today, tz);
-  const selectedBlocks = blocksOnDay(timeOff, selectedDay, tz);
+  const selectedBlocks = selectedDay ? blocksOnDay(timeOff, selectedDay, tz) : [];
 
   const cell = (d: string, i: number) => {
     const items: BookingView[] = byDay.get(d) ?? [];
@@ -158,19 +160,6 @@ export async function MonthSchedule({ ctx, params, publicUrl }: { ctx: Ctx; para
             )}
           </section>
 
-          <section aria-labelledby="sel-h" className="rounded-2xl border border-[color:var(--brand-line,#e0e6d7)] bg-white p-5">
-            <div className="flex items-center justify-between">
-              <h2 id="sel-h" className="text-sm font-semibold"><Link href={dayHref(selectedDay)} className="underline-offset-4 hover:underline">{formatYmd(selectedDay, tz, loc)}</Link></h2>
-              <span className="text-xs text-[color:var(--brand-muted,#748267)]">{t("Selected day")}</span>
-            </div>
-            <div className="mt-4 space-y-3">
-              <BlockedTime blocks={selectedBlocks} names={nameOf} showName={role === "owner"} />
-              {selectedRows.length
-                ? selectedRows.map((b) => <BookingCard key={b.id} b={b} tz={tz} showStaff={role === "owner" && everyone} compact />)
-                : selectedBlocks.length ? null : <p className="py-4 text-sm text-[color:var(--brand-muted,#6d7a61)]">{t("No bookings on this day.")}</p>}
-            </div>
-          </section>
-
           <section className="rounded-2xl border border-[color:var(--brand-border,#dce5ca)] bg-[color:var(--brand-soft,#edf2e1)] p-5">
             <h2 className="text-sm font-semibold">{t("Your booking link")}</h2>
             <p className="mt-2 text-sm leading-6 text-[color:var(--brand-text,#657854)]">{t("One link. A simpler way for customers to find you.")}</p>
@@ -179,6 +168,19 @@ export async function MonthSchedule({ ctx, params, publicUrl }: { ctx: Ctx; para
           </section>
         </div>
       </div>
+      {selectedDay && (
+        <DayPopup closeHref={qs(month)} closeLabel={t("Close")} title={formatYmd(selectedDay, tz, loc)}>
+          <div className="space-y-3 overflow-y-auto p-4">
+            <BlockedTime blocks={selectedBlocks} names={nameOf} showName={role === "owner"} />
+            {selectedRows.length
+              ? selectedRows.map((b) => <BookingCard key={b.id} b={b} tz={tz} showStaff={role === "owner" && everyone} compact />)
+              : selectedBlocks.length ? null : <p className="py-4 text-sm text-[color:var(--brand-muted,#6d7a61)]">{t("No bookings on this day.")}</p>}
+          </div>
+          <div className="border-t border-stone-200 p-4">
+            <Link href={dayHref(selectedDay)} className="flex min-h-12 w-full items-center justify-center rounded-lg bg-[color:var(--brand,#34553e)] px-4 text-base font-semibold text-[color:var(--brand-on,#fff)]">{t("Open this day in Schedule")} →</Link>
+          </div>
+        </DayPopup>
+      )}
     </section>
   );
 }
