@@ -8,19 +8,19 @@ import { zodState, type FormState } from "@/lib/form";
 import { parsePounds } from "@/lib/money";
 import { serviceSchema, uuid } from "@/lib/validation/catalog";
 
-/** A new service is offered by the owner's own team-member row straight away, so a one-person shop does not have to tick it on the Staff page. */
-async function offerByOwner(businessId: string, ownerUserId: string, serviceId: string): Promise<void> {
+/** A new service is offered by every team member straight away; the owner un-ticks it on the Staff page for anyone who cannot do it. */
+async function offerByAll(businessId: string, serviceId: string): Promise<void> {
   try {
     const db = createAdminClient();
-    const { data: mine } = await db.from("staff").select("id").eq("business_id", businessId).eq("user_id", ownerUserId).is("deleted_at", null).maybeSingle();
-    if (mine) await db.from("staff_services").upsert({ business_id: businessId, staff_id: mine.id, service_id: serviceId }, { onConflict: "staff_id,service_id", ignoreDuplicates: true });
+    const { data: team } = await db.from("staff").select("id").eq("business_id", businessId).is("deleted_at", null);
+    if (team?.length) await db.from("staff_services").upsert(team.map((m) => ({ business_id: businessId, staff_id: m.id, service_id: serviceId })), { onConflict: "staff_id,service_id", ignoreDuplicates: true });
   } catch (e) {
-    console.error("could not offer the new service by the owner", e instanceof Error ? e.message : e); // the owner can still tick it on the Staff page
+    console.error("could not offer the new service by the team", e instanceof Error ? e.message : e); // the owner can still tick it on the Staff page
   }
 }
 
 export async function saveService(_: FormState, formData: FormData): Promise<FormState> {
-  const { supabase, business, user } = await requireOwner();
+  const { supabase, business } = await requireOwner();
 
   const raw: Record<string, string> = {};
   for (const k of ["name", "description", "duration", "bufferBefore", "bufferAfter", "price", "deposit"]) {
@@ -58,7 +58,7 @@ export async function saveService(_: FormState, formData: FormData): Promise<For
     };
   }
 
-  if (newServiceId) await offerByOwner(business.id, user.id, newServiceId);
+  if (newServiceId) await offerByAll(business.id, newServiceId);
   revalidatePath("/dashboard/services");
   redirect("/dashboard/services");
 }

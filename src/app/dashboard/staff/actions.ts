@@ -51,6 +51,9 @@ export async function saveStaff(_: FormState, formData: FormData): Promise<FormS
     p_staff_id: data.id,
     p_hours: DEFAULT_WORKING_HOURS.map((h) => ({ weekday: h.weekday, start: h.start, end: h.end })),
   });
+  // ...and offers every service. The owner un-ticks the ones this person cannot do. Best effort too.
+  const { data: services } = await supabase.from("services").select("id").eq("business_id", business.id);
+  if (services?.length) await supabase.rpc("set_staff_services", { p_staff_id: data.id, p_service_ids: services.map((x) => x.id) });
   redirect(`/dashboard/staff/${data.id}`);
 }
 
