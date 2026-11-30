@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { BookingCard } from "@/components/booking-card";
+import { BlockedTime } from "@/components/blocked-time";
+import { blocksOnDay } from "@/lib/day-timeline";
 import { CopyLink } from "@/components/copy-link";
 import { groupByLocalDay } from "@/lib/calendar";
 import { fetchBookings, LIVE_STATUSES, type BookingView } from "@/lib/dashboard/bookings";
@@ -39,7 +41,7 @@ export async function MonthSchedule({ ctx, params, publicUrl }: { ctx: Ctx; para
   const [{ rows }, hours, off] = await Promise.all([
     fetchBookings(supabase, business.id, { startsFrom: from, startsBefore: to, staffId: picked?.id, statuses: LIVE_STATUSES }),
     picked ? supabase.from("working_hours").select("weekday").eq("staff_id", picked.id) : Promise.resolve({ data: [] as { weekday: number }[] }),
-    supabase.from("time_off").select("staff_id, starts_at, ends_at").eq("business_id", business.id)
+    supabase.from("time_off").select("staff_id, starts_at, ends_at, reason").eq("business_id", business.id)
       .lt("starts_at", to.toISOString()).gt("ends_at", from.toISOString()),
   ]);
   const weekdays = new Set((hours.data ?? []).map((h) => h.weekday as number));
@@ -62,6 +64,8 @@ export async function MonthSchedule({ ctx, params, publicUrl }: { ctx: Ctx; para
   const pill = "inline-flex min-h-11 items-center justify-center rounded-lg border border-[color:var(--brand-line,#e1e7d8)] bg-white px-3 text-sm font-medium text-[color:var(--brand-muted,#415044)] hover:bg-[color:var(--brand-softer,#f2f5ed)]";
   const selectedRows: BookingView[] = byDay.get(selectedDay) ?? [];
   const todayRows: BookingView[] = byDay.get(today) ?? [];
+  const todayBlocks = blocksOnDay(timeOff, today, tz);
+  const selectedBlocks = blocksOnDay(timeOff, selectedDay, tz);
 
   const cell = (d: string, i: number) => {
     const items: BookingView[] = byDay.get(d) ?? [];
@@ -139,9 +143,10 @@ export async function MonthSchedule({ ctx, params, publicUrl }: { ctx: Ctx; para
               <h2 id="today-h" className="text-base font-semibold">{t("Today's schedule")}</h2>
               <span className="rounded-md bg-[color:var(--brand-soft,#eff3e6)] px-2 py-1 text-xs text-[color:var(--brand-text,#647b4e)]">{todayRows.length}</span>
             </div>
+            {todayBlocks.length > 0 && <div className="p-4 pb-0"><BlockedTime blocks={todayBlocks} names={nameOf} showName={role === "owner"} /></div>}
             {todayRows.length ? (
               <ul className="space-y-3 p-4">{todayRows.map((b) => <li key={b.id}><BookingCard b={b} tz={tz} showStaff={role === "owner"} compact /></li>)}</ul>
-            ) : (
+            ) : todayBlocks.length ? null : (
               <div className="flex flex-col items-center px-5 py-10 text-center">
                 <span aria-hidden="true" className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[color:var(--brand-soft,#f0f4eb)] text-[color:var(--brand-text,#6a8259)]">
                   <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M7 3v4m10-4v4M3 11h18" /></svg>
@@ -159,9 +164,10 @@ export async function MonthSchedule({ ctx, params, publicUrl }: { ctx: Ctx; para
               <span className="text-xs text-[color:var(--brand-muted,#748267)]">{t("Selected day")}</span>
             </div>
             <div className="mt-4 space-y-3">
+              <BlockedTime blocks={selectedBlocks} names={nameOf} showName={role === "owner"} />
               {selectedRows.length
                 ? selectedRows.map((b) => <BookingCard key={b.id} b={b} tz={tz} showStaff={role === "owner" && everyone} compact />)
-                : <p className="py-4 text-sm text-[color:var(--brand-muted,#6d7a61)]">{t("No bookings on this day.")}</p>}
+                : selectedBlocks.length ? null : <p className="py-4 text-sm text-[color:var(--brand-muted,#6d7a61)]">{t("No bookings on this day.")}</p>}
             </div>
           </section>
 

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookingCard } from "@/components/booking-card";
+import { BlockedTime } from "@/components/blocked-time";
+import { blocksOnDay } from "@/lib/day-timeline";
 import { requireBusiness } from "@/lib/auth";
 import { groupByLocalDay, parseCalendarParams, rangeFor, shiftDate, type CalendarView } from "@/lib/calendar";
 import { fetchBookings, LIVE_STATUSES } from "@/lib/dashboard/bookings";
@@ -26,7 +28,7 @@ export default async function CalendarPage({ searchParams }: Props) {
   const [staffRes, { rows }, off] = await Promise.all([
     supabase.from("staff").select("id, name").eq("business_id", business.id).eq("active", true).order("sort_order").order("name"),
     fetchBookings(supabase, business.id, { startsFrom: from, startsBefore: to, staffId: p.staff === "all" ? undefined : p.staff, statuses: LIVE_STATUSES }),
-    supabase.from("time_off").select("staff_id, starts_at, ends_at").eq("business_id", business.id)
+    supabase.from("time_off").select("staff_id, starts_at, ends_at, reason").eq("business_id", business.id)
       .lt("starts_at", to.toISOString()).gt("ends_at", from.toISOString()),
   ]);
   const staff = staffRes.data ?? [];
@@ -53,7 +55,7 @@ export default async function CalendarPage({ searchParams }: Props) {
     const away = timeOffOn(day);
     return (
       <div className="space-y-2">
-        {away.map((o, i) => <p key={i} className="rounded-md bg-neutral-100 p-2 text-sm dark:bg-neutral-800">{t("{name} is off", { name: staffName.get(o.staff_id) ?? t("Someone") })}</p>)}
+        <BlockedTime blocks={blocksOnDay(away, day, tz)} names={staffName} showName={role === "owner"} />
         {items.length ? items.map((b) => <BookingCard key={b.id} b={b} tz={tz} showStaff={role === "owner" && p.staff === "all"} compact={compact} />)
           : !away.length && <p className="text-sm text-neutral-600 dark:text-neutral-400">{t("No bookings.")}</p>}
       </div>

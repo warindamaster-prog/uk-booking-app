@@ -25,3 +25,19 @@ export function gaps(spans: Span[], from = 0, to = 1440): Span[] {
 }
 
 export const overlaps = (a: Span, b: Span) => a.start < b.end && b.start < a.end;
+
+export type TimeOffRow = { staff_id: string; starts_at: string; ends_at: string; reason?: string | null };
+export type DayBlock = { staffId: string; start: number; end: number; whole: boolean; reason: string | null };
+
+/** The blocked time (time off) that touches one local day, as minutes on that day. `whole` = the entire day. */
+export function blocksOnDay(rows: TimeOffRow[], ymd: string, tz: string): DayBlock[] {
+  const dayStart = zonedToUtc(ymd, 0, tz).getTime();
+  const dayEnd = dayStart + 24 * 3_600_000;
+  return rows
+    .filter((r) => new Date(r.starts_at).getTime() < dayEnd && new Date(r.ends_at).getTime() > dayStart)
+    .map((r) => {
+      const start = minutesOnDay(r.starts_at, ymd, tz), end = minutesOnDay(r.ends_at, ymd, tz);
+      return { staffId: r.staff_id, start, end, whole: start === 0 && end >= 1380, reason: r.reason ?? null };
+    })
+    .sort((a, b) => a.start - b.start);
+}

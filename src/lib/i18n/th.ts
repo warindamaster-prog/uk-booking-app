@@ -1,5 +1,7 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "Blocked time": "เวลาที่บล็อก",
+ "Blocked": "บล็อก",
  "Tap the calendar, or change the times here.": "แตะที่ตาราง หรือแก้เวลาตรงนี้",
  "Tap where it starts.": "แตะช่องที่เริ่ม",
  "Now tap the last slot it covers.": "แตะช่องสุดท้ายที่ต้องการบล็อก",
