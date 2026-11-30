@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BookingCard } from "@/components/booking-card";
 import { BlockedTime } from "@/components/blocked-time";
 import { blocksOnDay } from "@/lib/day-timeline";
+import { AutoSubmitSelect } from "@/components/auto-submit-select";
 import { DayPopup } from "@/components/day-popup";
 import { CopyLink } from "@/components/copy-link";
 import { groupByLocalDay } from "@/lib/calendar";
@@ -101,12 +102,12 @@ export async function MonthSchedule({ ctx, params, publicUrl }: { ctx: Ctx; para
           <input type="hidden" name="month" value={month} />
           <div className="space-y-1">
             <label htmlFor="staff" className="block text-sm font-medium">{t("Show bookings for")}</label>
-            <select id="staff" name="staff" defaultValue={picked?.id ?? "all"} className="block min-h-11 rounded-lg border border-[color:var(--brand-line,#dce3d7)] bg-white px-3 text-base">
+            <AutoSubmitSelect id="staff" name="staff" defaultValue={picked?.id ?? "all"} className="block min-h-11 rounded-lg border border-[color:var(--brand-line,#dce3d7)] bg-white px-3 text-base">
               <option value="all">{t("Everyone")}</option>
               {people.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
+            </AutoSubmitSelect>
           </div>
-          <button type="submit" className={pill}>{t("Show")}</button>
+          <noscript><button type="submit" className={pill}>{t("Show")}</button></noscript>
         </form>
       )}
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_290px]">
