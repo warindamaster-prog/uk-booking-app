@@ -1,5 +1,11 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "Tap where it starts.": "แตะช่องที่เริ่ม",
+ "Now tap the last slot it covers.": "แตะช่องสุดท้ายที่ต้องการบล็อก",
+ "Use this time": "ใช้เวลานี้",
+ "This overlaps a booking. Blocking it will not cancel the booking.": "ช่วงนี้ทับกับการจอง การบล็อกไม่ได้ยกเลิกการจองนั้น",
+ "Time": "เวลา",
+ "Choose on the calendar": "เลือกจากตาราง",
  "Block time": "บล็อกเวลา",
  "Close part of a day so nobody can book it online, for example when a customer phones to book, or for a break. You can remove it again below.": "ปิดบางช่วงเวลาของวันไม่ให้ใครจองออนไลน์ เช่น ตอนลูกค้าโทรมาจอง หรือช่วงพัก ลบออกได้ด้านล่าง",
  "Whose time": "เวลาของใคร",

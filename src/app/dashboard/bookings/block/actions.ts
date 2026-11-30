@@ -5,6 +5,11 @@ import { requireBusiness } from "@/lib/auth";
 import { zodState, type FormState } from "@/lib/form";
 import { hhmmToMinutes, isValidLocalTime, zonedToUtc } from "@/lib/time";
 import { blockTimeSchema } from "@/lib/validation/block-time";
+import { fetchBookings, LIVE_STATUSES } from "@/lib/dashboard/bookings";
+import { minutesOnDay, type DayTimeline } from "@/lib/day-timeline";
+import { isoWeekday } from "@/lib/schedule";
+import { addDaysYmd, isValidYmd } from "@/lib/time";
+import { uuid } from "@/lib/validation/catalog";
 
 const GENERIC = "Something went wrong. Please try again.";
 
@@ -46,4 +51,25 @@ export async function removeBlock(formData: FormData): Promise<void> {
   revalidatePath("/dashboard/bookings/block");
   revalidatePath("/dashboard/calendar");
   revalidatePath("/dashboard");
+}
+
+/** What is already in one person's day: their working hours, bookings and blocked time. Read-only; RLS limits what the caller can see. */
+export async function getDayTimeline(staffIdRaw: string, date: string): Promise<DayTimeline | null> {
+  const { supabase, business } = await requireBusiness();
+  const staffId = uuid.safeParse(staffIdRaw);
+  if (!staffId.success || !isValidYmd(date)) return null;
+  const tz = business.timezone;
+  const from = zonedToUtc(date, 0, tz);
+  const to = zonedToUtc(addDaysYmd(date, 1), 0, tz);
+  const [wh, off, { rows }] = await Promise.all([
+    supabase.from("working_hours").select("start_minute, end_minute").eq("staff_id", staffId.data).eq("weekday", isoWeekday(date)).order("start_minute"),
+    supabase.from("time_off").select("starts_at, ends_at, reason").eq("business_id", business.id).eq("staff_id", staffId.data)
+      .lt("starts_at", to.toISOString()).gt("ends_at", from.toISOString()),
+    fetchBookings(supabase, business.id, { startsFrom: from, startsBefore: to, staffId: staffId.data, statuses: LIVE_STATUSES }),
+  ]);
+  return {
+    working: (wh.data ?? []).map((h) => ({ start: h.start_minute, end: h.end_minute })),
+    blocks: (off.data ?? []).map((o) => ({ start: minutesOnDay(o.starts_at, date, tz), end: minutesOnDay(o.ends_at, date, tz), label: o.reason ?? undefined })),
+    bookings: rows.map((b) => ({ start: minutesOnDay(b.starts_at, date, tz), end: minutesOnDay(b.ends_at, date, tz), label: `${b.customer?.name ?? ""} · ${b.service_name}` })),
+  };
 }
