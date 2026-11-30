@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gaps, overlaps, type DayTimeline, type Span } from "@/lib/day-timeline";
-import { minutesToHhmm } from "@/lib/time";
+import { TimeSelect } from "@/components/time-select";
+import { hhmmToMinutes, minutesToHhmm } from "@/lib/time";
 import { useT } from "@/lib/i18n/client";
 
 const STEP = 15;                  // minutes per tappable row
@@ -22,6 +23,7 @@ export function DayPicker({ data, failed, from, to, onClose, onPick }: {
   const hh = (s: string) => { const m = /^(\d\d):(\d\d)$/.exec(s); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
   const [start, setStart] = useState<number | null>(() => hh(from));
   const [end, setEnd] = useState<number | null>(() => hh(to));
+  const [taps, setTaps] = useState(0); // changes when the calendar is tapped, so the two time boxes show the new values
   const scroller = useRef<HTMLDivElement>(null);
 
   // Once the day has loaded, scroll to the first working hour (or 08:00).
@@ -32,11 +34,12 @@ export function DayPicker({ data, failed, from, to, onClose, onPick }: {
   }, [data]);
 
   const tap = (m: number) => {
+    setTaps((n) => n + 1);
     if (start === null || end !== null) { setStart(m); setEnd(null); return; }
     if (m < start) { setStart(m); return; }
     setEnd(m + STEP);
   };
-  const chosen: Span | null = start !== null && end !== null ? { start, end } : null;
+  const chosen: Span | null = start !== null && end !== null && end > start ? { start, end } : null;
   const clash = chosen && data ? data.bookings.some((b) => overlaps(b, chosen)) : false;
   const rows = Array.from({ length: 1440 / STEP }, (_, i) => i * STEP);
   const away = data ? gaps(data.working) : [];
@@ -44,12 +47,25 @@ export function DayPicker({ data, failed, from, to, onClose, onPick }: {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" role="dialog" aria-modal="true" aria-label={t("Choose a time")}>
       <div className="flex max-h-[92vh] w-full max-w-md flex-col rounded-t-2xl bg-white shadow-xl sm:rounded-2xl">
-        <div className="flex items-center justify-between gap-3 border-b border-stone-200 p-4">
-          <div>
-            <p className="font-semibold">{t("Choose a time")}</p>
-            <p className="text-sm text-stone-600">{start === null ? t("Tap where it starts.") : end === null ? t("Now tap the last slot it covers.") : `${minutesToHhmm(start)} – ${minutesToHhmm(end)}`}</p>
+        <div className="space-y-3 border-b border-stone-200 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="font-semibold">{t("Choose a time")}</p>
+              <p className="text-sm text-stone-600">{start === null ? t("Tap where it starts.") : end === null ? t("Now tap the last slot it covers.") : t("Tap the calendar, or change the times here.")}</p>
+            </div>
+            <button type="button" onClick={onClose} className="min-h-11 rounded-lg px-3 text-sm underline">{t("Cancel")}</button>
           </div>
-          <button type="button" onClick={onClose} className="min-h-11 rounded-lg px-3 text-sm underline">{t("Cancel")}</button>
+          {/* Exact times, to the minute (5-minute steps): for example a 5-minute buffer. Tapping the calendar fills these in, and the other way round. */}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span className="flex items-center gap-2 text-sm">{t("From")}
+              <TimeSelect key={`f${taps}`} id="dp-from" name="dp-from" label={t("From")} defaultValue={start === null ? "" : minutesToHhmm(start)}
+                onChange={(v) => { setStart(hhmmToMinutes(v)); }} />
+            </span>
+            <span className="flex items-center gap-2 text-sm">{t("To")}
+              <TimeSelect key={`t${taps}`} id="dp-to" name="dp-to" label={t("To")} defaultValue={end === null ? "" : minutesToHhmm(end)}
+                onChange={(v) => { setEnd(hhmmToMinutes(v)); }} />
+            </span>
+          </div>
         </div>
         <div ref={scroller} className="relative min-h-[40vh] flex-1 overflow-y-auto">
           {failed && <p className="p-4 text-sm">{t("Something went wrong. Please try again.")}</p>}
