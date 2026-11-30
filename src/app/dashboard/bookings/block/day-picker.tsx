@@ -100,8 +100,8 @@ export function DayPicker({ data, failed, from, to, onClose, onPick }: {
           )}
         </div>
         <div className="space-y-2 border-t border-stone-200 p-4">
-          {clash && <p role="alert" className="text-sm text-amber-800">{t("This overlaps a booking. Blocking it will not cancel the booking.")}</p>}
-          <button type="button" disabled={!chosen} onClick={() => chosen && onPick(minutesToHhmm(chosen.start), minutesToHhmm(chosen.end))}
+          {clash && <p role="alert" className="text-sm text-red-700">{t("This overlaps a booking, so it cannot be blocked. Choose a time without a booking.")}</p>}
+          <button type="button" disabled={!chosen || clash} onClick={() => chosen && onPick(minutesToHhmm(chosen.start), minutesToHhmm(chosen.end))}
             className="min-h-12 w-full rounded-lg bg-[color:var(--brand,#34553e)] px-4 text-base font-semibold text-[color:var(--brand-on,#fff)] disabled:opacity-50">{t("Use this time")}</button>
         </div>
       </div>

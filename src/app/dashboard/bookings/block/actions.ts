@@ -8,7 +8,7 @@ import { blockTimeSchema } from "@/lib/validation/block-time";
 import { fetchBookings, LIVE_STATUSES } from "@/lib/dashboard/bookings";
 import { minutesOnDay, type DayTimeline } from "@/lib/day-timeline";
 import { isoWeekday } from "@/lib/schedule";
-import { addDaysYmd, isValidYmd } from "@/lib/time";
+import { addDaysYmd, formatTime, isValidYmd } from "@/lib/time";
 import { uuid } from "@/lib/validation/catalog";
 
 const GENERIC = "Something went wrong. Please try again.";
@@ -29,6 +29,14 @@ export async function addBlock(_: FormState, formData: FormData): Promise<FormSt
   const e = hhmmToMinutes(d.end)!;
   if (!isValidLocalTime(d.date, s, business.timezone) || !isValidLocalTime(d.date, e, business.timezone)) {
     return { error: "That time doesn't exist on that day (the clocks change). Choose another.", values: raw };
+  }
+  // Blocked time may not cover a booking that is already there: move or cancel the booking first.
+  const startUtc = zonedToUtc(d.date, s, business.timezone);
+  const endUtc = zonedToUtc(d.date, e, business.timezone);
+  const { data: clash } = await supabase.from("bookings").select("starts_at, ends_at").eq("business_id", business.id).eq("staff_id", staff.id)
+    .in("status", [...LIVE_STATUSES]).lt("starts_at", endUtc.toISOString()).gt("ends_at", startUtc.toISOString()).order("starts_at").limit(1);
+  if (clash?.length) {
+    return { error: `That time already has a booking (${formatTime(clash[0].starts_at, business.timezone)} to ${formatTime(clash[0].ends_at, business.timezone)}). Choose a time without a booking, or move or cancel the booking first.`, values: raw };
   }
   const { error } = await supabase.from("time_off").insert({
     business_id: business.id, staff_id: staff.id,

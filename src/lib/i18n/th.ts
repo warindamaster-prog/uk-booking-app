@@ -20,7 +20,7 @@ export const TH: Record<string, string> = {
  "Tap where it starts.": "แตะช่องที่เริ่ม",
  "Now tap the last slot it covers.": "แตะช่องสุดท้ายที่ต้องการบล็อก",
  "Use this time": "ใช้เวลานี้",
- "This overlaps a booking. Blocking it will not cancel the booking.": "ช่วงนี้ทับกับการจอง การบล็อกไม่ได้ยกเลิกการจองนั้น",
+ "This overlaps a booking, so it cannot be blocked. Choose a time without a booking.": "ช่วงนี้ทับกับการจอง จึงบล็อกไม่ได้ เลือกช่วงที่ไม่มีการจอง",
  "Time": "เวลา",
  "Choose on the calendar": "เลือกจากตาราง",
  "Block time": "บล็อกเวลา",
