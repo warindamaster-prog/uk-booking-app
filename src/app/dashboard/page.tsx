@@ -1,6 +1,7 @@
 import { shopUrl } from "@/lib/shop-host";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BookingCard } from "@/components/booking-card";
 import { MonthSchedule } from "@/components/month-schedule";
 import { requireBusiness } from "@/lib/auth";
 import { rangeFor } from "@/lib/calendar";
@@ -34,7 +35,7 @@ export default async function DashboardPage({
 
   return (
     <main className="space-y-7">
-      <div>
+      <div className="hidden lg:block">
         <p className="mb-2 text-xs font-medium uppercase tracking-[1.4px] text-[color:var(--brand-muted,#7a876a)]">{t("Your business, at a glance")}</p>
         <h1 className="text-[30px] font-semibold leading-tight tracking-[-1.1px]">{t("A clearer view of your day.")}</h1>
         <p className="mt-2 text-sm text-[color:var(--brand-muted,#6b7762)]">{t("A little less admin. More time for what you do best.")}</p>
@@ -44,16 +45,30 @@ export default async function DashboardPage({
           {t("Your business was created, but the logo couldn't be uploaded. You can add it later.")}
         </p>
       )}
-      <div className="grid gap-4 sm:grid-cols-3">
+      {/* Phones and tablets: today's bookings first, as a list of cards. From 1024px the screen is as before. */}
+      <section aria-labelledby="today-h" className="space-y-3 lg:hidden">
+        <div className="flex items-center justify-between gap-3">
+          <h1 id="today-h" className="text-2xl font-semibold">{t("Today")}</h1>
+          <Link href="/dashboard/calendar" className="text-sm underline">{t("Schedule")}</Link>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Link href="/dashboard/bookings/new" className="flex min-h-12 items-center justify-center rounded-xl bg-[color:var(--brand,#34553e)] px-3 text-sm font-semibold text-[color:var(--brand-on,#fff)]">+ {t("Add booking")}</Link>
+          <Link href="/dashboard/bookings/block" className="flex min-h-12 items-center justify-center rounded-xl border border-[color:var(--brand,#34553e)] px-3 text-sm font-semibold text-[color:var(--brand,#34553e)]">{t("Block time")}</Link>
+        </div>
+        {today.length ? (
+          <ul className="space-y-3">{today.map((b) => <li key={b.id}><BookingCard b={b} tz={business.timezone} showStaff={role === "owner"} compact /></li>)}</ul>
+        ) : <p className="rounded-xl border border-[color:var(--brand-line,#e2e7da)] bg-white p-5 text-sm">{t("No bookings today.")}</p>}
+      </section>
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
         {[
           { label: t("Bookings today"), value: today.length, sub: today.length ? t("Your day at a glance") : t("A little breathing room") },
           { label: t("Bookings this month"), value: monthCount ?? 0, sub: monthLabel(shownMonth, business.timezone, loc) },
           { label: t("Active customers"), value: customerCount ?? 0, sub: t("People behind the bookings") },
         ].map((x) => (
-          <article key={x.label} className="rounded-xl border border-[color:var(--brand-line,#e2e7da)] bg-white px-5 py-5">
-            <p className="text-sm text-[color:var(--brand-muted,#68755e)]">{x.label}</p>
-            <p className="mt-1 text-[34px] font-semibold tracking-[-1px]">{x.value}</p>
-            <p className="mt-1 text-xs text-[color:var(--brand-muted,#728066)]">{x.sub}</p>
+          <article key={x.label} className="rounded-xl border border-[color:var(--brand-line,#e2e7da)] bg-white px-3 py-3 sm:px-5 sm:py-5">
+            <p className="text-xs text-[color:var(--brand-muted,#68755e)] sm:text-sm">{x.label}</p>
+            <p className="mt-1 text-2xl font-semibold tracking-[-1px] sm:text-[34px]">{x.value}</p>
+            <p className="mt-1 hidden text-xs text-[color:var(--brand-muted,#728066)] sm:block">{x.sub}</p>
           </article>
         ))}
       </div>

@@ -2,7 +2,7 @@ import { BackLink } from "@/components/back-link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireBusiness } from "@/lib/auth";
-import { formatDate, minutesToHhmm } from "@/lib/time";
+import { formatDate, formatTime, minutesToHhmm } from "@/lib/time";
 import { defaultHoursFields } from "@/lib/hours";
 import { uuid } from "@/lib/validation/catalog";
 import { deleteTimeOff } from "../actions";
@@ -86,10 +86,12 @@ export default async function StaffMemberPage({ params }: { params: Promise<{ id
               // ends_at is local midnight after the last day off; show the last day itself.
               const last = new Date(new Date(o.ends_at).getTime() - 12 * 3600 * 1000);
               const same = formatDate(o.starts_at, undefined, loc) === formatDate(last, undefined, loc);
+              // A block of part of one day (made with "Block time") is not on whole days: show its times instead.
+              const partDay = formatTime(o.starts_at, business.timezone, "en-GB") !== "00:00" || formatTime(o.ends_at, business.timezone, "en-GB") !== "00:00";
               return (
                 <li key={o.id} className="flex items-center justify-between gap-4 p-3">
                   <div>
-                    <p>{same ? formatDate(o.starts_at, undefined, loc) : t("{from} to {to}", { from: formatDate(o.starts_at, undefined, loc), to: formatDate(last, undefined, loc) })}</p>
+                    <p>{partDay ? `${formatDate(o.starts_at, business.timezone, loc)}, ${formatTime(o.starts_at, business.timezone, loc)} – ${formatTime(o.ends_at, business.timezone, loc)}` : same ? formatDate(o.starts_at, undefined, loc) : t("{from} to {to}", { from: formatDate(o.starts_at, undefined, loc), to: formatDate(last, undefined, loc) })}</p>
                     {o.reason && <p className="text-sm text-neutral-600 dark:text-neutral-400">{o.reason}</p>}
                   </div>
                   <form action={deleteTimeOff}>

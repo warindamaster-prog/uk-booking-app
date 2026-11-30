@@ -7,6 +7,7 @@ import { LanguageSwitch } from "@/components/language-switch";
 import { getT } from "@/lib/i18n/server";
 import { rich } from "@/lib/i18n/rich";
 import { DashboardNav, type NavItem } from "@/components/dashboard-nav";
+import { FloatingMenu } from "@/components/floating-menu";
 
 // Not for search engines.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -78,7 +79,14 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </form>
           </div>
         </header>
-        <DashboardNav items={items} label={t("Dashboard")} variant="top" />
+        <FloatingMenu
+          quick={[
+            { href: "/dashboard/bookings/new", label: `+ ${t("Add booking")}` },
+            { href: "/dashboard/bookings/block", label: t("Block time") },
+            { href: "/dashboard", label: t("Today's schedule") },
+          ]}
+          pages={items.map((i) => ({ href: i.href, label: i.label }))}
+        />
         <div className="mx-auto w-full max-w-[1100px] px-5 py-7 md:px-8">
       {billing && billingEnabled() && !bookingsOpen(billing, { now: new Date(), billingEnabled: true }) && (
         <p role="alert" className="mb-6 rounded-xl border border-[#e8dcb5] bg-[#fcf7e9] p-4 text-sm leading-6 text-[#735c2d]">
