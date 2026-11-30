@@ -75,9 +75,9 @@ export async function createBusiness(_: FormState, formData: FormData): Promise<
   // Tell us a new shop has signed up (after the response; a failure here never affects the shop).
   after(() => alertNewShop({ name: parsed.data.name, slug: parsed.data.slug, ownerName: parsed.data.ownerName, email: parsed.data.email, phone: parsed.data.phone, seats: parsed.data.seats, interval: parsed.data.interval, promoCode: promo ? `${promo.code} (${promo.days} days)` : undefined }));
 
-  // Working alone: the owner's team-member row is made ready now (active, open 08:00-17:00 every day), so the booking page works
+  // Whether working alone or with a team, the owner's team-member row is made ready now (active, open 08:00-17:00 every day), so the booking page works
   // as soon as a service is added. Failure here never stops the shop being created; it can be set on the Staff page.
-  if (parsed.data.seats === 1) await prepareSoloOwner(String(businessId));
+  await prepareOwner(String(businessId));
 
   if (logo) {
     const path = `${businessId}/logo-${crypto.randomUUID()}.${LOGO_TYPES[logo.type]}`;
@@ -105,7 +105,7 @@ export async function createBusiness(_: FormState, formData: FormData): Promise<
   redirect(logoFailed ? "/dashboard?logo=failed" : "/dashboard");
 }
 
-async function prepareSoloOwner(businessId: string): Promise<void> {
+async function prepareOwner(businessId: string): Promise<void> {
   try {
     const db = createAdminClient();
     const { data: me } = await db.from("staff").select("id").eq("business_id", businessId).not("user_id", "is", null).is("deleted_at", null).maybeSingle();
