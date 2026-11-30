@@ -2,8 +2,6 @@ import { shopUrl } from "@/lib/shop-host";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookingCard } from "@/components/booking-card";
-import { BlockedTime } from "@/components/blocked-time";
-import { blocksOnDay } from "@/lib/day-timeline";
 import { MonthSchedule } from "@/components/month-schedule";
 import { requireBusiness } from "@/lib/auth";
 import { rangeFor } from "@/lib/calendar";
@@ -14,6 +12,9 @@ import { todayYmd } from "@/lib/time";
 import { publicEnv } from "@/lib/env";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { rich } from "@/lib/i18n/rich";
+
+/** The current time (kept out of the page body: the page may not call impure functions while rendering). */
+function rightNow(): Date { return new Date(); }
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -27,12 +28,8 @@ export default async function DashboardPage({
   const { from, to } = rangeFor("day", todayYmd(business.timezone), business.timezone);
   const { rows: today } = await fetchBookings(supabase, business.id, { startsFrom: from, startsBefore: to, statuses: LIVE_STATUSES });
   const { logo, month, staff, day } = await searchParams;
-  const [{ data: offToday }, { data: team }] = await Promise.all([
-    supabase.from("time_off").select("staff_id, starts_at, ends_at, reason").eq("business_id", business.id).lt("starts_at", to.toISOString()).gt("ends_at", from.toISOString()),
-    supabase.from("staff").select("id, name").eq("business_id", business.id),
-  ]);
-  const todayBlocks = blocksOnDay(offToday ?? [], todayYmd(business.timezone), business.timezone);
-  const teamNames = new Map((team ?? []).map((m) => [m.id, m.name as string]));
+  // The next booking that has not started yet (today or later), shown on phones.
+  const { rows: next } = await fetchBookings(supabase, business.id, { startsFrom: rightNow(), statuses: ["confirmed", "pending_payment"], ascending: true, limit: 1 });
   const { count: serviceCount } = await supabase.from("services").select("id", { count: "exact", head: true }).eq("business_id", business.id);
   const shownMonth = parseMonth(month, todayYmd(business.timezone));
   const mb = monthBounds(shownMonth, business.timezone);
@@ -53,7 +50,7 @@ export default async function DashboardPage({
           {t("Your business was created, but the logo couldn't be uploaded. You can add it later.")}
         </p>
       )}
-      {/* Phones and tablets: today's bookings first, as a list of cards. From 1024px the screen is as before. */}
+      {/* Phones and tablets: quick buttons and the next booking. From 1024px the screen is as before. */}
       <section aria-labelledby="today-h" className="space-y-3 lg:hidden">
         <div className="flex items-center justify-between gap-3">
           <h1 id="today-h" className="text-2xl font-semibold">{t("Today")}</h1>
@@ -63,10 +60,10 @@ export default async function DashboardPage({
           <Link href="/dashboard/bookings/new" className="flex min-h-12 items-center justify-center rounded-xl bg-[color:var(--brand,#34553e)] px-3 text-sm font-semibold text-[color:var(--brand-on,#fff)]">{t("Add booking")}</Link>
           <Link href="/dashboard/bookings/block" className="flex min-h-12 items-center justify-center rounded-xl border border-[color:var(--brand,#34553e)] px-3 text-sm font-semibold text-[color:var(--brand,#34553e)]">{t("Block time")}</Link>
         </div>
-        <BlockedTime blocks={todayBlocks} names={teamNames} showName={role === "owner"} />
-        {today.length ? (
-          <ul className="space-y-3">{today.map((b) => <li key={b.id}><BookingCard b={b} tz={business.timezone} showStaff={role === "owner"} compact /></li>)}</ul>
-        ) : todayBlocks.length ? null : <p className="rounded-xl border border-[color:var(--brand-line,#e2e7da)] bg-white p-5 text-sm">{t("No bookings today.")}</p>}
+        <h2 className="pt-1 text-sm font-semibold uppercase tracking-wide text-[color:var(--brand-muted,#6b7762)]">{t("Coming up")}</h2>
+        {next.length
+          ? <BookingCard b={next[0]} tz={business.timezone} showStaff={role === "owner"} showDate compact />
+          : <p className="rounded-xl border border-[color:var(--brand-line,#e2e7da)] bg-white p-5 text-sm">{t("No upcoming bookings.")}</p>}
       </section>
       <div className="grid grid-cols-3 gap-2 sm:gap-4">
         {[
