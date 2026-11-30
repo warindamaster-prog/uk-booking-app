@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BookingCard } from "@/components/booking-card";
+import { SelectDateButton } from "@/components/select-date-button";
 import { BlockedTime } from "@/components/blocked-time";
 import { blocksOnDay } from "@/lib/day-timeline";
 import { requireBusiness } from "@/lib/auth";
-import { groupByLocalDay, parseCalendarParams, rangeFor, shiftDate, type CalendarView } from "@/lib/calendar";
+import { groupByLocalDay, parseCalendarParams, rangeFor, type CalendarView } from "@/lib/calendar";
 import { fetchBookings, LIVE_STATUSES } from "@/lib/dashboard/bookings";
 import { addDaysYmd, formatYmd, todayYmd, zonedToUtc } from "@/lib/time";
 import { intlLocale } from "@/lib/i18n/core";
@@ -67,9 +68,8 @@ export default async function CalendarPage({ searchParams }: Props) {
       <h1 className="text-2xl font-semibold">{t("Schedule")}</h1>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Link href={href({ date: shiftDate(p.view, p.date, -1) })} className={pill} aria-label={t(p.view === "week" ? "Previous week" : "Previous day")}>{t("← Previous")}</Link>
         <Link href={href({ date: today })} className={pill}>{t("Today")}</Link>
-        <Link href={href({ date: shiftDate(p.view, p.date, 1) })} className={pill} aria-label={t(p.view === "week" ? "Next week" : "Next day")}>{t("Next →")}</Link>
+        <SelectDateButton base={`/dashboard/calendar?view=${p.view}${p.staff !== "all" ? `&staff=${p.staff}` : ""}&`} value={p.date} label={t("Select date")} className={pill} />
         <span className="mx-1" />
         <Link href={href({ view: "day" })} aria-current={p.view === "day" ? "true" : undefined} className={`${pill} ${p.view === "day" ? on : ""}`}>{t("Day")}</Link>
         <Link href={href({ view: "week" })} aria-current={p.view === "week" ? "true" : undefined} className={`${pill} ${p.view === "week" ? on : ""}`}>{t("Week")}</Link>
