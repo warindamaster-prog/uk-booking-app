@@ -1,5 +1,16 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "Shortest notice for a new booking": "ต้องจองล่วงหน้าอย่างน้อย",
+ "Customers cannot book a time that starts sooner than this. Times already earlier today are never offered.": "ลูกค้าจองเวลาที่เริ่มเร็วกว่านี้ไม่ได้ เวลาที่ผ่านไปแล้วของวันนี้จะไม่แสดงเลย",
+ "No minimum: customers can book right up to the start": "ไม่กำหนดขั้นต่ำ ลูกค้าจองได้จนถึงเวลาเริ่ม",
+ "At least 15 minutes before": "อย่างน้อย 15 นาทีก่อน",
+ "At least 30 minutes before": "อย่างน้อย 30 นาทีก่อน",
+ "At least 1 hour before": "อย่างน้อย 1 ชั่วโมงก่อน",
+ "At least 2 hours before": "อย่างน้อย 2 ชั่วโมงก่อน",
+ "At least 4 hours before": "อย่างน้อย 4 ชั่วโมงก่อน",
+ "At least 12 hours before": "อย่างน้อย 12 ชั่วโมงก่อน",
+ "At least 1 day before": "อย่างน้อย 1 วันก่อน",
+ "Choose how much notice you need": "เลือกเวลาแจ้งล่วงหน้าขั้นต่ำ",
  "Blocked time": "เวลาที่บล็อก",
  "Blocked": "บล็อก",
  "Tap the calendar, or change the times here.": "แตะที่ตาราง หรือแก้เวลาตรงนี้",

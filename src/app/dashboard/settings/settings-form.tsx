@@ -6,13 +6,13 @@ import { fillMessage, PLACEHOLDERS } from "@/lib/notifications/message";
 import { saveSettings } from "./actions";
 import { Field, FormError, SubmitButton } from "@/components/ui";
 import type { FormState } from "@/lib/form";
-import { CANCELLATION_PRESETS, cancellationLabel } from "@/lib/validation/settings";
+import { CANCELLATION_PRESETS, MIN_NOTICE_PRESETS, cancellationLabel, minNoticeLabel } from "@/lib/validation/settings";
 import { depositPolicyText } from "@/lib/deposit-policy";
 import { useT } from "@/lib/i18n/client";
 
 export function SettingsForm({ defaults, shopName }: {
   shopName: string;
-  defaults: { confirmationMessage: string; ownerName: string; email: string; phone: string; cancellationHours: number; privacyUrl: string; showContact: boolean; depositPolicy: string; depositRefundable: boolean };
+  defaults: { confirmationMessage: string; ownerName: string; email: string; phone: string; cancellationHours: number; minNoticeMinutes: number; privacyUrl: string; showContact: boolean; depositPolicy: string; depositRefundable: boolean };
 }) {
   const t = useT();
   const [state, action, pending] = useActionState<FormState, FormData>(saveSettings, {});
@@ -74,6 +74,18 @@ export function SettingsForm({ defaults, shopName }: {
           {t("After this point the cancel button disappears and customers are asked to contact you. You can always cancel or move a booking yourself.")}
         </p>
         {e.cancellationHours && <p className="text-sm text-red-700 dark:text-red-400">{t(e.cancellationHours[0])}</p>}
+      </div>
+
+      <div className="space-y-1">
+        <label htmlFor="minNoticeMinutes" className="block text-sm font-medium">{t("Shortest notice for a new booking")}</label>
+        <select id="minNoticeMinutes" name="minNoticeMinutes" defaultValue={String(v.minNoticeMinutes ?? defaults.minNoticeMinutes)}
+          aria-describedby="notice-hint" className="block w-full rounded-md border border-neutral-400 bg-transparent px-3 py-2 text-base">
+          {[...new Set([...MIN_NOTICE_PRESETS, defaults.minNoticeMinutes])].sort((a, b) => a - b).map((m) => <option key={m} value={m}>{t(minNoticeLabel(m))}</option>)}
+        </select>
+        <p id="notice-hint" className="text-sm text-neutral-600 dark:text-neutral-400">
+          {t("Customers cannot book a time that starts sooner than this. Times already earlier today are never offered.")}
+        </p>
+        {e.minNoticeMinutes && <p className="text-sm text-red-700 dark:text-red-400">{t(e.minNoticeMinutes[0])}</p>}
       </div>
 
       <fieldset className="space-y-2">

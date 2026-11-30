@@ -109,10 +109,21 @@ describe("staffSchema and timeOffSchema", () => {
   });
 });
 
-import { cancellationLabel, settingsSchema } from "../validation/settings";
+import { cancellationLabel, minNoticeLabel, settingsSchema } from "../validation/settings";
 
 describe("settingsSchema", () => {
-  const ok = { ownerName: "Lily", email: "Lily@Example.com", phone: "07700 900123", cancellationHours: "24", privacyUrl: "", showContact: true };
+  const ok = { ownerName: "Lily", email: "Lily@Example.com", phone: "07700 900123", cancellationHours: "24", minNoticeMinutes: "60", privacyUrl: "", showContact: true };
+  it("takes the shortest notice for a booking, from none up to a week", () => {
+    expect(settingsSchema.parse({ ...ok, minNoticeMinutes: "0" }).minNoticeMinutes).toBe(0);
+    expect(settingsSchema.parse({ ...ok, minNoticeMinutes: "120" }).minNoticeMinutes).toBe(120);
+    expect(settingsSchema.safeParse({ ...ok, minNoticeMinutes: "10081" }).success).toBe(false);
+    expect(settingsSchema.safeParse({ ...ok, minNoticeMinutes: "soon" }).success).toBe(false);
+  });
+  it("labels the notice choices", () => {
+    expect(minNoticeLabel(60)).toBe("At least 1 hour before");
+    expect(minNoticeLabel(1440)).toBe("At least 1 day before");
+    expect(minNoticeLabel(45)).toBe("At least 45 minutes before");
+  });
   it("accepts valid settings and normalises", () => {
     expect(settingsSchema.parse(ok)).toMatchObject({ email: "lily@example.com", cancellationHours: 24, privacyUrl: null });
     expect(settingsSchema.parse({ ...ok, privacyUrl: "https://example.com/privacy" }).privacyUrl).toBe("https://example.com/privacy");
@@ -152,7 +163,7 @@ describe("password reset forms", () => {
 });
 
 describe("settingsSchema: deposit policy", () => {
-  const ok = { ownerName: "Lily", email: "lily@example.com", phone: "07700 900123", cancellationHours: "24", privacyUrl: "", showContact: true };
+  const ok = { ownerName: "Lily", email: "lily@example.com", phone: "07700 900123", cancellationHours: "24", minNoticeMinutes: "60", privacyUrl: "", showContact: true };
   it("defaults to refunding, with no policy text", () => {
     expect(settingsSchema.parse(ok)).toMatchObject({ depositRefundable: true, depositPolicy: null });
   });

@@ -100,7 +100,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {tabBar}
       <SettingsForm shopName={business.name} defaults={{
         ownerName: b?.owner_name ?? "", email: b?.email ?? "", phone: b?.phone ?? "",
-        cancellationHours: b?.cancellation_window_hours ?? 24, privacyUrl: b?.privacy_notice_url ?? "", showContact: b?.show_contact_to_customers ?? true,
+        cancellationHours: b?.cancellation_window_hours ?? 24, minNoticeMinutes: business.min_notice_minutes, privacyUrl: b?.privacy_notice_url ?? "", showContact: b?.show_contact_to_customers ?? true,
         confirmationMessage: b?.confirmation_message ?? "",
         depositPolicy: b?.deposit_policy ?? "", depositRefundable: b?.deposit_refundable !== false,
       }} />
