@@ -57,41 +57,59 @@ export async function saveStaff(_: FormState, formData: FormData): Promise<FormS
   redirect(`/dashboard/staff/${data.id}`);
 }
 
-export async function saveStaffServices(_: FormState, formData: FormData): Promise<FormState> {
-  const { supabase } = await requireOwner();
-  const staffId = uuid.safeParse(String(formData.get("staffId") ?? ""));
-  const ids = formData.getAll("service").map(String);
-  const serviceIds = ids.map((s) => uuid.safeParse(s));
-  if (!staffId.success || serviceIds.some((r) => !r.success)) return { error: GENERIC };
-
-  const { error } = await supabase.rpc("set_staff_services", {
-    p_staff_id: staffId.data,
-    p_service_ids: serviceIds.map((r) => r.data as string),
-  });
-  if (error) return { error: GENERIC };
-  revalidatePath(`/dashboard/staff/${staffId.data}`);
-  return { message: "Saved." };
-}
-
-export async function saveHours(_: FormState, formData: FormData): Promise<FormState> {
-  const { supabase } = await requireBusiness(); // RLS: owner, or the staff member themselves
+/**
+ * The one Save button on a team member's page: details, services offered and working hours together.
+ * An owner saves all three; a team member editing their own page saves the hours only. Everything is checked first, then written.
+ */
+export async function saveStaffPage(_: FormState, formData: FormData): Promise<FormState> {
+  const { supabase, business, role } = await requireBusiness(); // RLS: owner, or the staff member themselves
   const staffId = uuid.safeParse(String(formData.get("staffId") ?? ""));
   if (!staffId.success) return { error: GENERIC };
+  const isOwner = role === "owner";
 
-  const result = parseWeeklyHours((k) => String(formData.get(k) ?? ""));
-  if (!result.ok) {
-    const fieldErrors: Record<string, string[]> = {};
-    for (const [day, msg] of Object.entries(result.errors)) fieldErrors[`day-${day}`] = [msg];
-    return { error: "Please fix the highlighted days.", fieldErrors };
+  const raw = {
+    name: String(formData.get("name") ?? ""), email: String(formData.get("email") ?? ""),
+    description: String(formData.get("description") ?? ""), levelId: String(formData.get("levelId") ?? ""),
+  };
+  const active = formData.get("active") === "on";
+  const values = { ...raw, active: active ? "on" : "" };
+  const fieldErrors: Record<string, string[]> = {};
+
+  const hours = parseWeeklyHours((k) => String(formData.get(k) ?? ""));
+  if (!hours.ok) for (const [day, msg] of Object.entries(hours.errors)) fieldErrors[`day-${day}`] = [msg];
+
+  let details: ReturnType<typeof staffSchema.parse> | null = null;
+  let serviceIds: string[] = [];
+  if (isOwner) {
+    const parsed = staffSchema.safeParse({ ...raw, active });
+    if (!parsed.success) {
+      const z = zodState(parsed.error, values);
+      Object.assign(fieldErrors, z.fieldErrors ?? {});
+    } else details = parsed.data;
+    const ids = formData.getAll("service").map((x) => uuid.safeParse(String(x)));
+    if (ids.some((r) => !r.success)) return { error: GENERIC, values };
+    serviceIds = ids.map((r) => r.data as string);
+  }
+  if (Object.keys(fieldErrors).length || !hours.ok || (isOwner && !details)) {
+    return { error: "Please fix the highlighted fields.", fieldErrors, values };
   }
 
-  const { error } = await supabase.rpc("set_working_hours", {
+  if (isOwner && details) {
+    const { error } = await supabase.from("staff").update({
+      name: details.name, email: details.email, active: details.active, description: details.description, level_id: details.levelId,
+    }).eq("id", staffId.data).eq("business_id", business.id);
+    if (error) return { error: isSeatLimit(error) ? await seatsFullMessage(supabase, business.id) : GENERIC, values };
+    const { error: svcError } = await supabase.rpc("set_staff_services", { p_staff_id: staffId.data, p_service_ids: serviceIds });
+    if (svcError) return { error: GENERIC, values };
+  }
+  const { error: hoursError } = await supabase.rpc("set_working_hours", {
     p_staff_id: staffId.data,
-    p_hours: result.hours.map((h) => ({ weekday: h.weekday, start: h.start, end: h.end })),
+    p_hours: hours.hours.map((h) => ({ weekday: h.weekday, start: h.start, end: h.end })),
   });
-  if (error) return { error: GENERIC };
+  if (hoursError) return { error: GENERIC, values };
   revalidatePath(`/dashboard/staff/${staffId.data}`);
-  return { message: "Working hours saved." };
+  revalidatePath("/dashboard/staff");
+  return { message: "Saved.", values };
 }
 
 export async function addTimeOff(_: FormState, formData: FormData): Promise<FormState> {

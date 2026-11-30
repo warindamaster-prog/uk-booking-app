@@ -7,7 +7,7 @@ import { defaultHoursFields } from "@/lib/hours";
 import { uuid } from "@/lib/validation/catalog";
 import { deleteTimeOff } from "../actions";
 import { DeleteStaff } from "./delete-staff";
-import { HoursForm, ServicesForm, StaffForm, TimeOffForm } from "../staff-forms";
+import { StaffEditForm, TimeOffForm } from "../staff-forms";
 import { intlLocale } from "@/lib/i18n/core";
 import { getLocale, getT } from "@/lib/i18n/server";
 
@@ -53,30 +53,18 @@ export default async function StaffMemberPage({ params }: { params: Promise<{ id
       {isOwner && <BackLink href="/dashboard/staff" label={t("← All staff")} />}
       <h1 className="text-2xl font-semibold">{member.name}</h1>
 
-      {isOwner && (
-        <>
-          <section aria-labelledby="details-h" className="space-y-4">
-            <h2 id="details-h" className="text-xl font-semibold">{t("Details")}</h2>
-            <StaffForm defaults={{ id: member.id, name: member.name, email: member.email ?? "", active: member.active, description: member.description ?? "", levelId: member.level_id ?? "" }}
-              levels={levelsRes.data ?? []} />
-          </section>
-          <section aria-labelledby="remove-h" className="space-y-3">
-            <h2 id="remove-h" className="text-xl font-semibold">{t("Remove from team")}</h2>
-            <DeleteStaff staffId={member.id} name={member.name} />
-          </section>
-          <section aria-labelledby="services-h" className="space-y-4">
-            <h2 id="services-h" className="text-xl font-semibold">{t("Services offered")}</h2>
-            <ServicesForm staffId={member.id} services={servicesRes.data ?? []}
-              selected={(assignedRes.data ?? []).map((r) => r.service_id)} />
-          </section>
-        </>
-      )}
+      <StaffEditForm staffId={member.id} owner={isOwner}
+        defaults={{ name: member.name, email: member.email ?? "", active: member.active, description: member.description ?? "", levelId: member.level_id ?? "" }}
+        levels={levelsRes.data ?? []} services={servicesRes.data ?? []} selected={(assignedRes.data ?? []).map((r) => r.service_id)}
+        initialHours={formInitial}
+        hoursNote={suggested ? "No working hours are saved yet, so customers can't book this person. We've filled in 08:00 to 17:00 every day: change it if you like, then press Save changes." : undefined} />
 
-      <section aria-labelledby="hours-h" className="space-y-4">
-        <h2 id="hours-h" className="text-xl font-semibold">{t("Working hours")}</h2>
-        {suggested && <p role="status" className="rounded-md border border-amber-700 p-3 text-sm">{t("No working hours are saved yet, so customers can't book this person. We've filled in 08:00 to 17:00 every day: change it if you like, then press Save working hours.")}</p>}
-        <HoursForm staffId={member.id} initial={formInitial} />
-      </section>
+      {isOwner && (
+        <section aria-labelledby="remove-h" className="space-y-3">
+          <h2 id="remove-h" className="text-xl font-semibold">{t("Remove from team")}</h2>
+          <DeleteStaff staffId={member.id} name={member.name} />
+        </section>
+      )}
 
       <section aria-labelledby="off-h" className="space-y-4">
         <h2 id="off-h" className="text-xl font-semibold">{t("Days off")}</h2>
