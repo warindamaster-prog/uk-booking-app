@@ -75,6 +75,10 @@ export async function createBusiness(_: FormState, formData: FormData): Promise<
   // Tell us a new shop has signed up (after the response; a failure here never affects the shop).
   after(() => alertNewShop({ name: parsed.data.name, slug: parsed.data.slug, ownerName: parsed.data.ownerName, email: parsed.data.email, phone: parsed.data.phone, seats: parsed.data.seats, interval: parsed.data.interval, promoCode: promo ? `${promo.code} (${promo.days} days)` : undefined }));
 
+  // Working alone: the owner's team-member row is made ready now (active, open 08:00-17:00 every day), so the booking page works
+  // as soon as a service is added. Failure here never stops the shop being created; it can be set on the Staff page.
+  if (parsed.data.seats === 1) await prepareSoloOwner(String(businessId));
+
   if (logo) {
     const path = `${businessId}/logo-${crypto.randomUUID()}.${LOGO_TYPES[logo.type]}`;
     const up = await supabase.storage.from("logos").upload(path, logo.bytes, {
@@ -99,4 +103,17 @@ export async function createBusiness(_: FormState, formData: FormData): Promise<
     redirect(logoFailed ? "/dashboard/billing?welcome=1&logo=failed" : "/dashboard/billing?welcome=1");
   }
   redirect(logoFailed ? "/dashboard?logo=failed" : "/dashboard");
+}
+
+async function prepareSoloOwner(businessId: string): Promise<void> {
+  try {
+    const db = createAdminClient();
+    const { data: me } = await db.from("staff").select("id").eq("business_id", businessId).not("user_id", "is", null).is("deleted_at", null).maybeSingle();
+    if (!me) return;
+    await db.from("staff").update({ active: true }).eq("id", me.id);
+    const rows = [1, 2, 3, 4, 5, 6, 7].map((weekday) => ({ business_id: businessId, staff_id: me.id, weekday, start_minute: 480, end_minute: 1020 }));
+    await db.from("working_hours").insert(rows);
+  } catch (e) {
+    console.error("could not prepare the owner's staff row", e);
+  }
 }
