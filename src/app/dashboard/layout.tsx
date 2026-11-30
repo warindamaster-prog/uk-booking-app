@@ -81,9 +81,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
         </header>
         <FloatingMenu
           quick={[
-            { href: "/dashboard/bookings/new", label: `+ ${t("Add booking")}` },
-            { href: "/dashboard/bookings/block", label: t("Block time") },
             { href: "/dashboard", label: t("Today's schedule") },
+            { href: "/dashboard/bookings/block", label: t("Block time") },
+            { href: "/dashboard/bookings/new", label: t("Add booking") },
           ]}
           pages={items.map((i) => ({ href: i.href, label: i.label }))}
         />

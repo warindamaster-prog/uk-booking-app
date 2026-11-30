@@ -52,7 +52,7 @@ export default async function DashboardPage({
           <Link href="/dashboard/calendar" className="text-sm underline">{t("Schedule")}</Link>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <Link href="/dashboard/bookings/new" className="flex min-h-12 items-center justify-center rounded-xl bg-[color:var(--brand,#34553e)] px-3 text-sm font-semibold text-[color:var(--brand-on,#fff)]">+ {t("Add booking")}</Link>
+          <Link href="/dashboard/bookings/new" className="flex min-h-12 items-center justify-center rounded-xl bg-[color:var(--brand,#34553e)] px-3 text-sm font-semibold text-[color:var(--brand-on,#fff)]">{t("Add booking")}</Link>
           <Link href="/dashboard/bookings/block" className="flex min-h-12 items-center justify-center rounded-xl border border-[color:var(--brand,#34553e)] px-3 text-sm font-semibold text-[color:var(--brand,#34553e)]">{t("Block time")}</Link>
         </div>
         {today.length ? (

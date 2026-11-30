@@ -17,7 +17,11 @@ export function HeaderNav() {
         <Link href="/login" className={`${buttonClass} px-1`}>Log in</Link>
         <Link href="/signup" className={`${buttonClass} bg-[#34553e] text-white hover:bg-[#25422e]`}>Get started<Icon name="arrow" className="!h-4 !w-4" /></Link>
       </div>
-      <button type="button" aria-label="Toggle navigation" aria-expanded={menu} onClick={() => setMenu(!menu)} className="flex min-h-11 w-11 items-center justify-center rounded-lg focus-visible:ring-2 md:hidden"><Icon name="menu" /></button>
+      <div className="flex items-center gap-1 md:hidden">
+        {/* On a phone the Log in link is always in the header, not only inside the menu. */}
+        <Link href="/login" className="flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-[#34553e]">Log in</Link>
+        <button type="button" aria-label="Toggle navigation" aria-expanded={menu} onClick={() => setMenu(!menu)} className="flex min-h-11 w-11 items-center justify-center rounded-lg focus-visible:ring-2"><Icon name="menu" /></button>
+      </div>
       {menu && (
         <nav aria-label="Mobile navigation" className="absolute left-4 right-4 top-20 flex flex-col rounded-xl border border-stone-200 bg-white p-4 shadow-xl">
           {[...links, ["Log in", "/login"], ["Get started", "/signup"]].map(([l, h]) => (

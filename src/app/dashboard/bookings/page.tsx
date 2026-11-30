@@ -42,7 +42,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         <h1 className="text-2xl font-semibold">{t("Bookings")}</h1>
         <div className="flex flex-wrap gap-2">
         <Link href="/dashboard/bookings/block" className="inline-flex min-h-11 items-center rounded-lg border border-[color:var(--brand,#34553e)] px-4 text-sm font-semibold text-[color:var(--brand,#34553e)]">{t("Block time")}</Link>
-        <Link href="/dashboard/bookings/new" className="inline-flex min-h-11 items-center rounded-lg bg-[color:var(--brand,#34553e)] px-4 text-sm font-semibold text-[color:var(--brand-on,#fff)]">+ {t("Add booking")}</Link>
+        <Link href="/dashboard/bookings/new" className="inline-flex min-h-11 items-center rounded-lg bg-[color:var(--brand,#34553e)] px-4 text-sm font-semibold text-[color:var(--brand-on,#fff)]">{t("Add booking")}</Link>
         </div>
       </div>
       <ul className="flex flex-wrap gap-2" aria-label={t("Show")}>

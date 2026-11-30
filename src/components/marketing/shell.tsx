@@ -13,7 +13,7 @@ export function MarketingShell({ children }: { children: React.ReactNode }) {
         <nav aria-label="Main navigation" className="flex items-center gap-3 md:gap-8">
           <Link href="/for" className="hidden py-3 text-sm text-stone-600 hover:text-[#34553e] md:block">Who it&apos;s for</Link>
           <Link href="/faq" className="hidden py-3 text-sm text-stone-600 hover:text-[#34553e] md:block">Questions</Link>
-          <Link href="/login" className="hidden py-3 text-sm text-stone-600 hover:text-[#34553e] sm:block">Log in</Link>
+          <Link href="/login" className="py-3 text-sm text-stone-600 hover:text-[#34553e]">Log in</Link>
           <Link href="/signup" className={`${buttonClass} bg-[#34553e] text-white hover:bg-[#25422e]`}>Get started<Icon name="arrow" className="!h-4 !w-4" /></Link>
         </nav>
       </header>
