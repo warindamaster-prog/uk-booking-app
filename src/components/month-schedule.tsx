@@ -16,7 +16,7 @@ import { getLocale, getT } from "@/lib/i18n/server";
 type Ctx = Awaited<ReturnType<typeof requireBusiness>>;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const STATUS_TEXT: Record<DayStatus, string | null> = { off: "Day off", part_off: "Part day off", not_working: "Not working", working: null };
+const STATUS_TEXT: Record<DayStatus, string | null> = { off: "Day off", part_off: "Reserved", not_working: "Not working", working: null };
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export const SCHEDULE_ANCHOR = "month-schedule";
 
@@ -74,6 +74,8 @@ export async function MonthSchedule({ ctx, params, publicUrl }: { ctx: Ctx; para
     const items: BookingView[] = byDay.get(d) ?? [];
     const st = statusOf(d);
     const away = offNames(d);
+    // Everyone view: part of a day blocked for someone (a walk-in, a phone booking, a break) shows as "Reserved".
+    const reserved = everyone && blocksOnDay(timeOff, d, tz).some((b) => !b.whole);
     const sel = d === selectedDay;
     return (
       <Link key={d} href={qs(month, d)} scroll={false} role="gridcell" aria-current={sel ? "date" : undefined}
@@ -83,6 +85,7 @@ export async function MonthSchedule({ ctx, params, publicUrl }: { ctx: Ctx; para
           {Number(d.slice(8))}{d === today && <span className="sr-only"> ({t("today")})</span>}
         </span>
         {STATUS_TEXT[st] && <span className="mt-1 w-full truncate rounded bg-[#f2f0e6] px-1 text-[11px]">{t(STATUS_TEXT[st]!)}</span>}
+        {reserved && <span className="mt-1 w-full truncate rounded bg-[#f2f0e6] px-1 text-[11px]">{t("Reserved")}</span>}
         {away.slice(0, 1).map((n) => <span key={n} className="mt-1 w-full truncate rounded bg-[#f2f0e6] px-1 text-[11px]">{t("{name} off", { name: n })}</span>)}
         {items.slice(0, 1).map((b) => (
           <span key={b.id} className="mt-1 w-full truncate rounded border-l-2 border-[color:var(--brand-border,#7d9a5c)] bg-[color:var(--brand-soft,#e5edda)] px-1 py-1 text-xs font-medium text-[color:var(--brand-text,#49633c)]">

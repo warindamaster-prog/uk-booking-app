@@ -1,5 +1,6 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "Reserved": "จองไว้",
  "Coming up": "การจองถัดไป",
  "Select date": "เลือกวันที่",
  "Open this day in Schedule": "เปิดวันนี้ในหน้า Schedule",
