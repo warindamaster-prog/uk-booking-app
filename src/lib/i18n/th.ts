@@ -1,5 +1,15 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "Get bookings from Google": "รับการจองจาก Google",
+ "Add your booking link to your Google Business Profile. A Book online button then shows when customers find you on Google Search and Maps, and takes them to your booking page here.": "ใส่ลิงก์จองของคุณในโปรไฟล์ Google Business Profile แล้วปุ่ม Book online จะขึ้นเมื่อลูกค้าเจอร้านคุณใน Google Search และ Maps และพาลูกค้ามาที่หน้าจองของคุณที่นี่",
+ "1. Copy your booking link": "1. คัดลอกลิงก์จองของคุณ",
+ "2. Open your Google Business Profile": "2. เปิด Google Business Profile ของคุณ",
+ "Sign in with the Google account that is an owner or manager of your shop's profile.": "ล็อกอินด้วยบัญชี Google ที่เป็นเจ้าของหรือผู้จัดการของโปรไฟล์ร้านคุณ",
+ "Open Google Business Profile": "เปิด Google Business Profile",
+ "3. Paste it as your booking link": "3. วางเป็นลิงก์จองของคุณ",
+ "Choose Edit profile, find Bookings (the appointment link), paste the link and save. The menu names can differ a little.": "เลือก Edit profile หาส่วน Bookings (ลิงก์นัดหมาย) วางลิงก์แล้วบันทึก ชื่อเมนูอาจต่างกันเล็กน้อย",
+ "Google can take a few days to show the button. If your profile already has a booking link from another service, replace it. We cannot add the link for you: it has to be done in your own Google account.": "Google อาจใช้เวลาไม่กี่วันกว่าปุ่มจะขึ้น ถ้าโปรไฟล์มีลิงก์จองจากบริการอื่นอยู่แล้ว ให้แทนที่ด้วยลิงก์นี้ เราใส่ลิงก์ให้ไม่ได้ ต้องทำในบัญชี Google ของคุณเอง",
+ "Add it to Google": "เพิ่มลิงก์นี้ใน Google",
  "This email address has already used a promotion code.": "อีเมลนี้เคยใช้โค้ดโปรโมชั่นแล้ว",
  "Reserved": "จองไว้",
  "Coming up": "การจองถัดไป",

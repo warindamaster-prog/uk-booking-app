@@ -169,6 +169,7 @@ export async function MonthSchedule({ ctx, params, publicUrl }: { ctx: Ctx; para
             <p className="mt-2 text-sm leading-6 text-[color:var(--brand-text,#657854)]">{t("One link. A simpler way for customers to find you.")}</p>
             <CopyLink url={publicUrl} />
             <a href={publicUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[color:var(--brand-text,#4a6736)]">{t("Preview booking page")} ↗</a>
+            {role === "owner" && <Link href="/dashboard/settings?tab=booking#google" className="mt-1 flex min-h-11 items-center gap-2 text-sm font-medium text-[color:var(--brand-text,#4a6736)]">{t("Add it to Google")} →</Link>}
           </section>
         </div>
       </div>
