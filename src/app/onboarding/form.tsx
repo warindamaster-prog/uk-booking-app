@@ -25,7 +25,7 @@ export function OnboardingForm({ siteHost, noTrial = false, smsEnabled = false, 
   const v = state.values ?? {};
   const [slug, setSlug] = useState<string | null>(null); // null = follow the business name
   const [name, setName] = useState(v.name ?? "");
-  const [seatsText, setSeatsText] = useState(v.seats ?? "1");
+  const [seatsText, setSeatsText] = useState(v.seats && isValidSeats(Number(v.seats)) ? v.seats : "1");
   const [chosen, setInterval] = useState<PlanInterval>(v.interval === "year" ? "year" : v.interval === "three_year" && threeYearOn ? "three_year" : "month");
   const shownSlug = slug ?? v.slug ?? slugify(name);
   const [promoText, setPromoText] = useState(v.promoCode ?? "");
@@ -116,10 +116,16 @@ export function OnboardingForm({ siteHost, noTrial = false, smsEnabled = false, 
       </div>
 
       <div hidden={step !== 2} className="space-y-5">
-        <Field label="How many staff will take bookings? (include yourself)" name="seats" inputMode="numeric" required
-          value={seatsText} onChange={(ev) => setSeatsText(ev.target.value)}
-          hint={t("Include yourself if you take bookings. {base} a month for one person, then {extra} a month for each extra person. You can change this later.", { base: formatPence(PRICING.baseMonthlyPence), extra: formatPence(PRICING.extraSeatMonthlyPence) })}
-          errors={e.seats} />
+        <div className="space-y-1">
+          <label htmlFor="seats" className="block text-sm font-medium text-[color:var(--brand-text,#2d4a38)]">{t("How many staff will take bookings? (include yourself)")}</label>
+          <select id="seats" name="seats" required value={seatsText} onChange={(ev) => setSeatsText(ev.target.value)}
+            aria-invalid={e.seats ? true : undefined} aria-describedby="seats-hint"
+            className="block min-h-12 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-base text-[color:var(--brand-ink,#24392e)] outline-none focus:border-[color:var(--brand,#34553e)] focus:ring-2 focus:ring-[color:var(--brand-ring,#397451)]/40 aria-[invalid=true]:border-red-600">
+            {Array.from({ length: PRICING.maxSeats - PRICING.minSeats + 1 }, (_, i) => PRICING.minSeats + i).map((n) => <option key={n} value={n}>{n}</option>)}
+          </select>
+          <p id="seats-hint" className="text-sm text-[color:var(--brand-muted,#6b756d)]">{t("Include yourself if you take bookings. {base} a month for one person, then {extra} a month for each extra person. You can change this later.", { base: formatPence(PRICING.baseMonthlyPence), extra: formatPence(PRICING.extraSeatMonthlyPence) })}</p>
+          {e.seats && <p className="text-sm text-red-700 dark:text-red-400">{t(e.seats[0])}</p>}
+        </div>
 
         <fieldset>
           <legend className="mb-2 text-sm font-medium text-[#2d4a38]">{t("Billing")}</legend>
