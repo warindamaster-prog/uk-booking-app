@@ -2,7 +2,8 @@
 
 import { useActionState, useRef, useState } from "react";
 import { updateSeats } from "./actions";
-import { Field, FormError, SubmitButton } from "@/components/ui";
+import { FormError, SubmitButton } from "@/components/ui";
+import { SeatsPicker } from "@/components/seats-picker";
 import type { FormState } from "@/lib/form";
 import { formatPence } from "@/lib/money";
 import { isValidSeats, pricePence, type BillingInterval } from "@/lib/pricing";
@@ -46,8 +47,7 @@ export function SeatsForm({ current, scheduled, interval, hasSubscription, perio
         }}>
         <FormError message={state.error} />
         {state.message && <p role="status" className="rounded-md border border-green-700 p-3 text-sm text-green-800 dark:text-green-400">{t(state.message)}</p>}
-        <Field label="People who take bookings" name="seats" inputMode="numeric" required value={text}
-          onChange={(e) => setText(e.target.value)} errors={state.fieldErrors?.seats}
+        <SeatsPicker value={text} onChange={setText} label="People who take bookings" error={state.fieldErrors?.seats?.[0]}
           hint={hasSubscription
             ? "Adding people is charged straight away. Reducing takes effect at the end of your current billing period."
             : (noTrial ? "Changes apply immediately. Nothing is charged until you subscribe." : "Changes apply immediately. Nothing is charged during your free trial.")} />

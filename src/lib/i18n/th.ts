@@ -1,5 +1,7 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "Other": "อื่นๆ",
+ "Number of people": "จำนวนคน",
  "Change plan": "เปลี่ยนแผน",
  "Plan": "แผน",
  "You can switch between monthly, yearly and the 3-year plan until you subscribe. Nothing is charged until then.": "คุณสลับระหว่างรายเดือน รายปี และแผน 3 ปีได้จนกว่าจะสมัครใช้งาน ยังไม่มีการเรียกเก็บเงินจนกว่าจะสมัคร",
