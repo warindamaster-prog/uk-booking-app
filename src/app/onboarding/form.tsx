@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState } from "react";
+import { startTransition, useActionState, useRef, useState } from "react";
 import { checkPromoCode, createBusiness, type PromoCheck } from "./actions";
 import { Field, FormError, SubmitButton } from "@/components/ui";
 import type { FormState } from "@/lib/form";
@@ -67,9 +67,9 @@ export function OnboardingForm({ siteHost, noTrial = false, smsEnabled = false, 
     } catch { setPromoCheck(null); }
   }
   const promoNow = promoCheck && promoCheck.code === promoText.trim().toUpperCase() && promoCheck.interval === interval ? promoCheck.res : null;
-  const trialDays = promoNow?.status === "ok" ? promoNow.days : PRICING.trialDays;
   const promoError = e.promoCode ?? (promoNow?.status === "invalid" ? ["That code isn't valid or has expired."]
     : promoNow?.status === "plan" ? [`This code is for the ${promoNow.plan === "year" ? "yearly" : promoNow.plan === "month" ? "monthly" : "3-year"} plan. Choose that plan to use it.`] : undefined);
+  const trialDays = promoNow?.status === "ok" && !promoError ? promoNow.days : PRICING.trialDays;
 
   function next() {
     const data = new FormData(formRef.current!);
@@ -82,7 +82,9 @@ export function OnboardingForm({ siteHost, noTrial = false, smsEnabled = false, 
   }
 
   return (
-    <form ref={formRef} action={action} className="space-y-5" noValidate>
+    // The form is sent from onSubmit (inside a transition) rather than through action={...}: React would otherwise reset the form after every
+    // reply, putting the radio buttons and the tick box back to how they were on first load while our own state still has the new choices.
+    <form ref={formRef} onSubmit={(ev) => { ev.preventDefault(); const data = new FormData(ev.currentTarget); startTransition(() => action(data)); }} className="space-y-5" noValidate>
       <FormError message={state.error} />
       <p className="text-sm text-[#6b756d]" aria-live="polite">{t("Step {n} of 2", { n: step })}: {t(step === 1 ? "Your business" : "Choose your plan")}</p>
 
@@ -172,7 +174,7 @@ export function OnboardingForm({ siteHost, noTrial = false, smsEnabled = false, 
         )}
 
         <Field label="Promotion code (optional)" name="promoCode" maxLength={40} autoComplete="off"
-          hint={promoNow?.status === "ok" ? t("Code applied: {days} days free.", { days: promoNow.days }) : "Have a code? Enter it for a longer free trial."}
+          hint={promoNow?.status === "ok" && !promoError ? t("Code applied: {days} days free.", { days: promoNow.days }) : "Have a code? Enter it for a longer free trial."}
           value={promoText} onChange={(ev) => setPromoText(ev.target.value)} onBlur={() => void checkPromo(promoText, interval)} errors={promoError} />
 
         <div role="status" aria-live="polite" className="rounded-xl bg-[#edf2e1] p-4 text-sm text-[#2d4a38]">
