@@ -156,9 +156,9 @@ export default async function ShopPage({ params }: Props) {
               <img src={logo} alt="" width={147} height={64} className="mb-6 h-16 w-auto" />
             ) : logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={logo} alt="" width={56} height={56} className="mb-6 h-14 w-14 rounded-2xl border border-[color:var(--brand-line,#e5e9df)] object-cover" />
+              <img src={logo} alt="" width={72} height={72} className="mb-6 h-[72px] w-[72px] rounded-2xl border border-[color:var(--brand-line,#e5e9df)] object-cover" />
             ) : (
-              <div aria-hidden="true" className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-[color:var(--brand-soft,#edf1e7)] font-serif text-3xl italic text-[color:var(--brand-text,#48613d)]">{business.name.trim().charAt(0).toLowerCase()}.</div>
+              <div aria-hidden="true" className="mb-6 flex h-[72px] w-[72px] items-center justify-center rounded-2xl bg-[color:var(--brand-soft,#edf1e7)] font-serif text-4xl italic text-[color:var(--brand-text,#48613d)]">{business.name.trim().charAt(0).toLowerCase()}.</div>
             )}
             <p className={`text-xs uppercase tracking-[2px] ${MUTED}`}>Book with us</p>
             <h2 className="mt-3 font-serif text-3xl">Make time for you.</h2>

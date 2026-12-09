@@ -39,9 +39,9 @@ export function PublicShell({ base, accent, name, logo, privacyUrl, step, summar
               <img src={logo} alt="" width={120} height={53} className="h-14 w-auto" />
             ) : logo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={logo} alt="" width={44} height={44} className="h-11 w-11 rounded-xl object-cover" />
+              <img src={logo} alt="" width={56} height={56} className="h-14 w-14 rounded-xl object-cover" />
             ) : (
-              <span aria-hidden="true" className="flex h-11 w-11 items-center justify-center rounded-xl bg-[color:var(--brand,#215b48)] text-lg font-semibold text-[color:var(--brand-on,#d6efbe)]">{name.trim().charAt(0).toUpperCase()}</span>
+              <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-xl bg-[color:var(--brand,#215b48)] text-xl font-semibold text-[color:var(--brand-on,#d6efbe)]">{name.trim().charAt(0).toUpperCase()}</span>
             )}
             <span className="text-xl font-bold tracking-tight text-[color:var(--brand-ink,#193e36)]">{name}</span>
           </Link>
