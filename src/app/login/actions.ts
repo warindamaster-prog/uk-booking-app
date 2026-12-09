@@ -30,6 +30,8 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
     const sent = await reissueConfirmation(db, parsed.data.email, parsed.data.password);
     return { error: sent === "sent" ? `${base} We have just sent you a new confirmation link. ${tips}` : `${base} ${tips}`, values: { email: raw.email } };
   }
-  if (error) return { error: "Incorrect email or password.", values: { email: raw.email } };
+  // A wrong password looks the same whether or not the email has an account (so this can't be used to find out who is registered),
+  // but a new customer who never confirmed their email gets a pointer to the confirmation email.
+  if (error) return { error: "Incorrect email or password. If you have just signed up, check your inbox, and your spam or promotions folder, for our email to confirm your address first.", values: { email: raw.email } };
   redirect("/dashboard");
 }

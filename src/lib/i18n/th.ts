@@ -1,5 +1,6 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "Incorrect email or password. If you have just signed up, check your inbox, and your spam or promotions folder, for our email to confirm your address first.": "อีเมลหรือรหัสผ่านไม่ถูกต้อง ถ้าเพิ่งสมัคร กรุณาตรวจกล่องจดหมายและโฟลเดอร์สแปมหรือโปรโมชั่นหาอีเมลยืนยันที่อยู่อีเมลจากเราก่อน",
  "Can't see it?": "หาอีเมลไม่เจอใช่ไหม",
  "Look in your spam, junk or promotions folder. The email comes from Get It Book.": "ดูในโฟลเดอร์สแปม จังก์ หรือโปรโมชั่น อีเมลมาจากชื่อ Get It Book",
  "It can take a few minutes. Check that you typed your email address correctly.": "อีเมลอาจมาช้าสักสองสามนาที และตรวจว่าพิมพ์ที่อยู่อีเมลถูกต้อง",
