@@ -1,5 +1,11 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "Remind me later": "เตือนฉันภายหลัง",
+ "Your free trial has ended": "ช่วงทดลองฟรีสิ้นสุดแล้ว",
+ "Your free trial ends soon": "ช่วงทดลองฟรีใกล้สิ้นสุด",
+ "Your booking page is closed, so customers cannot book. Add a card or choose a plan to open it again.": "หน้าจองของคุณปิดอยู่ ลูกค้าจึงจองไม่ได้ เพิ่มบัตรหรือเลือกแผนเพื่อเปิดอีกครั้ง",
+ "{left}. To keep your booking page open for customers, add a card or choose a plan before then. Nothing is charged during the trial.": "{left} เพื่อให้หน้าจองเปิดให้ลูกค้าต่อไป กรุณาเพิ่มบัตรหรือเลือกแผนก่อนถึงตอนนั้น ช่วงทดลองไม่มีการเรียกเก็บเงิน",
+ "Add a card or choose a plan": "เพิ่มบัตรหรือเลือกแผน",
  "Code applied: {days} days free.": "ใช้โค้ดแล้ว: ทดลองฟรี {days} วัน",
  "Get bookings from Google": "รับการจองจาก Google",
  "Add your booking link to your Google Business Profile. A Book online button then shows when customers find you on Google Search and Maps, and takes them to your booking page here.": "ใส่ลิงก์จองของคุณในโปรไฟล์ Google Business Profile แล้วปุ่ม Book online จะขึ้นเมื่อลูกค้าเจอร้านคุณใน Google Search และ Maps และพาลูกค้ามาที่หน้าจองของคุณที่นี่",

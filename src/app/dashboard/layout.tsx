@@ -8,6 +8,7 @@ import { getT } from "@/lib/i18n/server";
 import { rich } from "@/lib/i18n/rich";
 import { DashboardNav, type NavItem } from "@/components/dashboard-nav";
 import { FloatingMenu } from "@/components/floating-menu";
+import { TrialPrompt } from "@/components/trial-prompt";
 
 // Not for search engines.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -20,7 +21,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     : null;
 
   const { data: billing } = role === "owner"
-    ? await supabase.from("business_billing").select("status, trial_ends_at").eq("business_id", business.id).maybeSingle()
+    ? await supabase.from("business_billing").select("status, trial_ends_at, stripe_subscription_id").eq("business_id", business.id).maybeSingle()
     : { data: null };
 
   let myStaffId: string | null = null;
@@ -109,6 +110,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
       {children}
         </div>
       </div>
+      {billing && billingEnabled() && billing.status === "trialing" && !billing.stripe_subscription_id && trialDaysLeft(billing.trial_ends_at) <= 14 && (
+        <TrialPrompt businessId={business.id} daysLeft={trialDaysLeft(billing.trial_ends_at)} />
+      )}
     </div>
   );
 }

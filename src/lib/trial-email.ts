@@ -24,7 +24,7 @@ export function renderTrialReminderEmail(p: { shopName: string; endsOn: string; 
     : [
         `Your free trial for ${p.shopName} ends ${when}${p.final ? ` (${p.endsOn})` : ""}.`,
         "After that your online booking page closes: customers will not be able to book. You can still log in and see your bookings.",
-        `To keep your booking page open, contact us at ${p.supportEmail}. Nothing is charged for the trial.`,
+        `To keep your booking page open, open Billing and add a card or choose a plan. Nothing is charged for the trial. Questions? ${p.supportEmail}.`,
       ];
   const heading = p.final ? "Your free trial ends tomorrow" : "Your free trial ends soon";
   return {
@@ -39,7 +39,7 @@ export function renderTrialEndedEmail(p: { shopName: string; billingUrl: string;
   const lines = [
     `The free trial for ${p.shopName} has ended, so your online booking page is closed and customers can't book at the moment.`,
     "You can still log in and see all your bookings and customers. Nothing has been deleted.",
-    `To use the production version and open your booking page again, please contact us at ${p.supportEmail}.`,
+    `To open your booking page again, open Billing and choose a plan. Questions? ${p.supportEmail}.`,
   ];
   return {
     subject: "Your free trial has ended",
