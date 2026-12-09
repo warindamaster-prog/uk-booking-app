@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
-import { createBusiness } from "./actions";
+import { checkPromoCode, createBusiness, type PromoCheck } from "./actions";
 import { Field, FormError, SubmitButton } from "@/components/ui";
 import type { FormState } from "@/lib/form";
 import { formatPence } from "@/lib/money";
@@ -28,6 +28,8 @@ export function OnboardingForm({ siteHost, noTrial = false, smsEnabled = false, 
   const [seatsText, setSeatsText] = useState(v.seats ?? "1");
   const [chosen, setInterval] = useState<PlanInterval>(v.interval === "year" ? "year" : v.interval === "three_year" && threeYearOn ? "three_year" : "month");
   const shownSlug = slug ?? v.slug ?? slugify(name);
+  const [promoText, setPromoText] = useState(v.promoCode ?? "");
+  const [promoCheck, setPromoCheck] = useState<{ code: string; interval: string; res: PromoCheck } | null>(null);
   const [smsOn, setSmsOn] = useState(v.smsOn === "on");
   const [packsText, setPacksText] = useState(v.smsPacks && v.smsPacks !== "0" ? v.smsPacks : "1");
 
@@ -51,6 +53,20 @@ export function OnboardingForm({ siteHost, noTrial = false, smsEnabled = false, 
     else if (state.fieldErrors || state.error) setStep(2);
   }
   const err = (k: string) => e[k] ?? local[k];
+
+  // Asks the server what the typed promotion code gives for this plan. Called when the box is left and when the plan changes.
+  async function checkPromo(codeText: string, forInterval: PlanInterval) {
+    const code = codeText.trim();
+    if (!code) { setPromoCheck(null); return; }
+    try {
+      const res = await checkPromoCode(code, forInterval);
+      setPromoCheck({ code: code.toUpperCase(), interval: forInterval, res });
+    } catch { setPromoCheck(null); }
+  }
+  const promoNow = promoCheck && promoCheck.code === promoText.trim().toUpperCase() && promoCheck.interval === interval ? promoCheck.res : null;
+  const trialDays = promoNow?.status === "ok" ? promoNow.days : PRICING.trialDays;
+  const promoError = e.promoCode ?? (promoNow?.status === "invalid" ? ["That code isn't valid or has expired."]
+    : promoNow?.status === "plan" ? [`This code is for the ${promoNow.plan === "year" ? "yearly" : promoNow.plan === "month" ? "monthly" : "3-year"} plan. Choose that plan to use it.`] : undefined);
 
   function next() {
     const data = new FormData(formRef.current!);
@@ -114,7 +130,7 @@ export function OnboardingForm({ siteHost, noTrial = false, smsEnabled = false, 
               return (
                 <label key={i} className={`flex items-start gap-3 rounded-xl border p-4 transition ${interval === i ? "border-[#34553e] bg-[#eef3e9]" : "border-stone-200 bg-white"} ${off ? "opacity-60" : ""}`}>
                   <input type="radio" name="interval" value={i} checked={interval === i} disabled={off}
-                    onChange={() => setInterval(i)} className="mt-1 h-5 w-5 accent-[#34553e]" />
+                    onChange={() => { setInterval(i); void checkPromo(promoText, i === "three_year" && !threeYearOk ? "month" : i); }} className="mt-1 h-5 w-5 accent-[#34553e]" />
                   <span>
                     <span className="block font-medium">{t(i === "month" ? "Monthly" : i === "year" ? "Yearly (12 months for the price of 10)" : "3-year prepaid: 35% off")}</span>
                     <span className="block text-sm">
@@ -154,10 +170,11 @@ export function OnboardingForm({ siteHost, noTrial = false, smsEnabled = false, 
         )}
 
         <Field label="Promotion code (optional)" name="promoCode" maxLength={40} autoComplete="off"
-          hint="Have a code? Enter it for a longer free trial." defaultValue={v.promoCode ?? ""} errors={e.promoCode} />
+          hint={promoNow?.status === "ok" ? t("Code applied: {days} days free.", { days: promoNow.days }) : "Have a code? Enter it for a longer free trial."}
+          value={promoText} onChange={(ev) => setPromoText(ev.target.value)} onBlur={() => void checkPromo(promoText, interval)} errors={promoError} />
 
         <div role="status" aria-live="polite" className="rounded-xl bg-[#edf2e1] p-4 text-sm text-[#2d4a38]">
-          <p className="font-medium">{noTrial ? t("No free trial. You subscribe after setting up, and your booking page opens once you have.") : t("Free for {days} days. No card needed.", { days: PRICING.trialDays })}</p>
+          <p className="font-medium">{noTrial ? t("No free trial. You subscribe after setting up, and your booking page opens once you have.") : t("Free for {days} days. No card needed.", { days: trialDays })}</p>
           {seatsOk && (() => {
             const net = pricePence(seats, interval, packs);
             if (interval === "three_year") {

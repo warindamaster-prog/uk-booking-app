@@ -138,3 +138,20 @@ async function prepareOwner(businessId: string): Promise<void> {
     console.error("could not prepare the owner's staff row", e);
   }
 }
+
+export type PromoCheck =
+  | { status: "none" }
+  | { status: "invalid" }
+  | { status: "plan"; plan: "month" | "year" | "three_year" }
+  | { status: "ok"; days: number };
+
+/** Tells the sign-up form what a typed promotion code gives (checked here, so the list of codes never reaches the browser). */
+export async function checkPromoCode(code: string, interval: string): Promise<PromoCheck> {
+  await requireUser();
+  const typed = String(code ?? "").trim().slice(0, 40);
+  if (!typed) return { status: "none" };
+  const promo = trialDaysForCode(typed);
+  if (!promo) return { status: "invalid" };
+  if (promo.plan && promo.plan !== interval) return { status: "plan", plan: promo.plan };
+  return { status: "ok", days: promo.days };
+}

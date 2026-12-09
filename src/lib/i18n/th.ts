@@ -1,5 +1,6 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "Code applied: {days} days free.": "ใช้โค้ดแล้ว: ทดลองฟรี {days} วัน",
  "Get bookings from Google": "รับการจองจาก Google",
  "Add your booking link to your Google Business Profile. A Book online button then shows when customers find you on Google Search and Maps, and takes them to your booking page here.": "ใส่ลิงก์จองของคุณในโปรไฟล์ Google Business Profile แล้วปุ่ม Book online จะขึ้นเมื่อลูกค้าเจอร้านคุณใน Google Search และ Maps และพาลูกค้ามาที่หน้าจองของคุณที่นี่",
  "1. Copy your booking link": "1. คัดลอกลิงก์จองของคุณ",
