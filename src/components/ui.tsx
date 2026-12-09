@@ -31,12 +31,12 @@ export function Field({
   );
 }
 
-export function SubmitButton({ children, pending }: { children: ReactNode; pending?: boolean }) {
+export function SubmitButton({ children, pending, disabled }: { children: ReactNode; pending?: boolean; disabled?: boolean }) {
   const t = useT();
   return (
     <button
       type="submit"
-      disabled={pending}
+      disabled={pending || disabled}
       className="min-h-12 w-full rounded-lg bg-[color:var(--brand,#34553e)] px-4 py-3 text-base font-semibold text-white transition hover:bg-[color:var(--brand-hover,#25422e)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--brand-ring,#397451)] focus-visible:ring-offset-2 disabled:opacity-60"
     >
       {pending ? t("Please wait…") : typeof children === "string" ? t(children) : children}

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 import { checkPromoCode, createBusiness, type PromoCheck } from "./actions";
 import { Field, FormError, SubmitButton } from "@/components/ui";
@@ -30,6 +31,7 @@ export function OnboardingForm({ siteHost, noTrial = false, smsEnabled = false, 
   const [chosen, setInterval] = useState<PlanInterval>(v.interval === "year" ? "year" : v.interval === "three_year" && threeYearOn ? "three_year" : "month");
   const shownSlug = slug ?? v.slug ?? slugify(name);
   const [promoText, setPromoText] = useState(v.promoCode ?? "");
+  const [agreed, setAgreed] = useState(v.agree === "on");
   const [promoCheck, setPromoCheck] = useState<{ code: string; interval: string; res: PromoCheck } | null>(null);
   const [smsOn, setSmsOn] = useState(v.smsOn === "on");
   const [packsText, setPacksText] = useState(v.smsPacks && v.smsPacks !== "0" ? v.smsPacks : "1");
@@ -183,7 +185,14 @@ export function OnboardingForm({ siteHost, noTrial = false, smsEnabled = false, 
             return <p>{t(noTrial ? "Your plan" : "After the trial")}: {t("{net} + {vat} VAT = {gross} per {interval}.", { net: formatPence(net), vat: formatPence(vatPence(net)), gross: formatPence(grossPence(net)), interval: t(interval) })}</p>;
           })()}
         </div>
-        <SubmitButton pending={pending}>{t(noTrial ? "Set up my business" : "Start my free trial")}</SubmitButton>
+        <div className="space-y-1">
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" name="agree" checked={agreed} onChange={(ev) => setAgreed(ev.target.checked)} className="mt-1 h-5 w-5 accent-[#34553e]" aria-invalid={e.agree ? true : undefined} />
+            <span>{t("I agree to the")} <Link href="/terms" target="_blank" className="underline">{t("Terms of Service")}</Link> {t("and have read the")} <Link href="/privacy" target="_blank" className="underline">{t("Privacy notice")}</Link>.</span>
+          </label>
+          {e.agree && <p className="text-sm text-red-700 dark:text-red-400">{t(e.agree[0])}</p>}
+        </div>
+        <SubmitButton pending={pending} disabled={!agreed}>{t(noTrial ? "Set up my business" : "Start my free trial")}</SubmitButton>
         <button type="button" onClick={() => { setStep(1); window.scrollTo({ top: 0 }); }} className="flex min-h-11 w-full items-center justify-center rounded-lg text-sm font-medium text-[#415044] hover:bg-[#f1f5ed]">← {t("Back")}</button>
       </div>
     </form>

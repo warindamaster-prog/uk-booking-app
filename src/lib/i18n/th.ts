@@ -1,5 +1,8 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "I agree to the": "ฉันยอมรับ",
+ "and have read the": "และได้อ่าน",
+ "Please accept the Terms of Service and the Privacy notice to continue.": "กรุณายอมรับข้อกำหนดการให้บริการและประกาศความเป็นส่วนตัวเพื่อดำเนินการต่อ",
  "Delete my account": "ลบบัญชีของฉัน",
  "How do I delete my account?": "ลบบัญชีได้อย่างไร",
  "Send us a message below and choose \"Delete my account\" as the topic. We will delete your account and your shop's data, then email you to confirm. After that you cannot log in any more. We keep only what the law requires, such as invoices. Deleting cannot be undone.": "ส่งข้อความหาเราด้านล่าง แล้วเลือกหัวข้อ \"ลบบัญชีของฉัน (Delete my account)\" เราจะลบบัญชีและข้อมูลร้านของคุณ แล้วส่งอีเมลยืนยัน หลังจากนั้นคุณจะล็อกอินไม่ได้อีก เราเก็บเฉพาะข้อมูลที่กฎหมายกำหนด เช่น ใบแจ้งหนี้ การลบกู้คืนไม่ได้",

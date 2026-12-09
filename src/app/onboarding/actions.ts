@@ -28,8 +28,10 @@ export async function createBusiness(_: FormState, formData: FormData): Promise<
     promoCode: String(formData.get("promoCode") ?? ""),
     smsPacks: smsPacksEnabled() && formData.get("smsOn") === "on" ? String(formData.get("smsPacks") ?? "1") : "0",
   };
+  const agreed = formData.get("agree") === "on";
   const parsed = onboardingSchema.safeParse(raw);
-  if (!parsed.success) return zodState(parsed.error, { ...raw, smsOn: formData.get("smsOn") === "on" ? "on" : "" });
+  if (!parsed.success) return zodState(parsed.error, { ...raw, smsOn: formData.get("smsOn") === "on" ? "on" : "", agree: agreed ? "on" : "" });
+  if (!agreed) return { fieldErrors: { agree: ["Please accept the Terms of Service and the Privacy notice to continue."] }, values: { ...raw, smsOn: formData.get("smsOn") === "on" ? "on" : "", agree: "" } };
   if (parsed.data.interval === "three_year" && !threeYearEnabled()) {
     return { fieldErrors: { interval: ["Choose a plan"] }, values: raw }; // the plan is not on sale yet
   }
