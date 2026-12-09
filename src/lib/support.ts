@@ -7,6 +7,7 @@ export const SUPPORT_TOPICS = {
   payments: "Deposits and Stripe",
   emails: "Emails to my customers",
   account: "My account or login",
+  delete: "Delete my account",
   other: "Something else",
 } as const;
 export type SupportTopic = keyof typeof SUPPORT_TOPICS;

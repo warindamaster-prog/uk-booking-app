@@ -79,3 +79,10 @@ Note: a credit note with a refund on a Checkout-created invoice has not been tri
 - One use per email: migration 0025 adds `promo_redemptions` (unique email, server-only). At sign-up the sign-in email and the contact email are both recorded (Gmail dots and +tags ignored, see `promoEmailKey`); a repeat is refused with "This email address has already used a promotion code." If creating the shop fails, the record is taken back.
 - To let someone use a code again (support request): `delete from promo_redemptions where email = '<normalised email>'`.
 - Not covered: a different email address (cannot be prevented).
+
+## Deleting an account (no button: customers ask through Support, topic "Delete my account", 10 Dec 2026)
+Do this by hand, then email the customer to confirm. After it they cannot log in. Take a Stripe look first (cancel any subscription, refund if the 14-day promise applies).
+1. Find the business and its owner: `select b.id, b.name, m.user_id from businesses b join business_members m on m.business_id = b.id where b.slug = '<slug>' and m.role = 'owner';`
+2. Delete the shop's data, then the person: delete the business (`delete from businesses where id = '<id>'` cascades services, staff, bookings, customers, billing, photos rows), remove its files in the storage buckets `logos` and `shop-photos` under `<business id>/`, then `delete from auth.users where id = '<user id>'`.
+3. Promotion codes: when the customer wants ALL their data gone, also run `delete from promo_redemptions where email in ('<login email>', '<contact email>')` (use the normalised form: lower case; Gmail without dots and +tag). Nothing then remembers that the address once used a code, so it could use a code again. That is the accepted trade-off. If they do not ask for everything to be removed, leave the row.
+4. Keep what the law requires (invoices in Stripe).

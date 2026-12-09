@@ -1,5 +1,8 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "Delete my account": "ลบบัญชีของฉัน",
+ "How do I delete my account?": "ลบบัญชีได้อย่างไร",
+ "Send us a message below and choose \"Delete my account\" as the topic. We will delete your account and your shop's data, then email you to confirm. After that you cannot log in any more. We keep only what the law requires, such as invoices. Deleting cannot be undone.": "ส่งข้อความหาเราด้านล่าง แล้วเลือกหัวข้อ \"ลบบัญชีของฉัน (Delete my account)\" เราจะลบบัญชีและข้อมูลร้านของคุณ แล้วส่งอีเมลยืนยัน หลังจากนั้นคุณจะล็อกอินไม่ได้อีก เราเก็บเฉพาะข้อมูลที่กฎหมายกำหนด เช่น ใบแจ้งหนี้ การลบกู้คืนไม่ได้",
  "Can't see it?": "หาอีเมลไม่เจอใช่ไหม",
  "Look in your spam, junk or promotions folder. The email comes from Get It Book.": "ดูในโฟลเดอร์สแปม จังก์ หรือโปรโมชั่น อีเมลมาจากชื่อ Get It Book",
  "It can take a few minutes. Check that you typed your email address correctly.": "อีเมลอาจมาช้าสักสองสามนาที และตรวจว่าพิมพ์ที่อยู่อีเมลถูกต้อง",

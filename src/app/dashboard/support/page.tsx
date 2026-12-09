@@ -16,6 +16,7 @@ export default async function SupportPage() {
     ["A customer didn't get their confirmation email", t("Ask them to check their junk folder first, and check the email address on the booking is spelled correctly. If it still hasn't arrived, send us a message below with the customer's name and the booking time and we'll look into it.")],
     ["How do I take deposits?", rich(t, "Open {payments}, connect your Stripe account, then set a deposit on each service.", { payments: link("/dashboard/payments", "Payments") })],
     ["How do I add or remove people?", rich(t, "Go to {staff}. Adding a person is charged straight away for the rest of your billing period; removing one lowers your price from your next renewal. See {billing}.", { staff: link("/dashboard/staff", "Staff"), billing: link("/dashboard/billing", "Billing") })],
+    ["How do I delete my account?", t("Send us a message below and choose \"Delete my account\" as the topic. We will delete your account and your shop's data, then email you to confirm. After that you cannot log in any more. We keep only what the law requires, such as invoices. Deleting cannot be undone.")],
     ["I forgot my password", rich(t, "Use {reset} on the log-in page.", { reset: link("/forgot-password", "Reset your password") })],
   ];
   return (
