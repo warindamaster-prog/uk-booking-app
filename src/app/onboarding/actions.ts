@@ -6,6 +6,7 @@ import { alertNewShop } from "@/lib/new-shop-alert";
 import { promoEmailKey, trialDaysForCode } from "@/lib/promo-codes";
 import { requireUser } from "@/lib/auth";
 import { noTrialMode } from "@/lib/billing";
+import { TERMS_UPDATED } from "@/lib/terms";
 import { smsPacksEnabled } from "@/lib/sms-switch";
 import { threeYearEnabled } from "@/lib/three-year-switch";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -94,6 +95,11 @@ export async function createBusiness(_: FormState, formData: FormData): Promise<
     const { error: linkError } = await createAdminClient().from("promo_redemptions").update({ business_id: businessId }).in("email", promoEmails).is("business_id", null);
     if (linkError) console.error("could not link the promotion code record to the shop", linkError.message);
   }
+
+  // Remember that the owner accepted the Terms and Privacy notice, and when (server only; the shop cannot change it).
+  const { error: termsError } = await createAdminClient().from("businesses")
+    .update({ terms_accepted_at: new Date().toISOString(), terms_version: TERMS_UPDATED }).eq("id", businessId);
+  if (termsError) console.error("could not record the terms acceptance", termsError.message);
 
   // Tell us a new shop has signed up (after the response; a failure here never affects the shop).
   after(() => alertNewShop({ name: parsed.data.name, slug: parsed.data.slug, ownerName: parsed.data.ownerName, email: parsed.data.email, phone: parsed.data.phone, seats: parsed.data.seats, interval: parsed.data.interval, promoCode: promo ? `${promo.code} (${promo.days} days)` : undefined }));

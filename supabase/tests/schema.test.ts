@@ -1294,3 +1294,16 @@ describe("promo_redemptions (migration 0025)", () => {
     await expect(as(A, "a@x.com", () => db.query(`insert into promo_redemptions(email, code) values ('z@example.com', 'ZZ')`))).rejects.toThrow(/permission denied/i);
   });
 });
+
+describe("terms acceptance record (migration 0026)", () => {
+  it("is empty for a new business and can be filled by the server", async () => {
+    const id = bizA;
+    expect((await db.query<{ terms_accepted_at: string | null }>(`select terms_accepted_at from businesses where id=$1`, [id])).rows[0].terms_accepted_at).toBeNull();
+    await db.query(`update businesses set terms_accepted_at = now(), terms_version = '23 November 2026' where id=$1`, [id]);
+    const r = await db.query<{ terms_version: string }>(`select terms_version from businesses where id=$1`, [id]);
+    expect(r.rows[0].terms_version).toBe("23 November 2026");
+  });
+  it("cannot be changed by the shop's own login", async () => {
+    await expect(as(A, "a@x.com", () => db.query(`update businesses set terms_accepted_at = now() where id=$1`, [bizA]))).rejects.toThrow(/permission denied/i);
+  });
+});
