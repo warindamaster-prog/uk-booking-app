@@ -55,3 +55,9 @@ export function renderExistingAccountEmail(loginUrl: string, resetUrl: string): 
 
 /** Supabase's hashed one-time token: letters, digits, dash and underscore only. */
 export const TOKEN_HASH_RE = /^[A-Za-z0-9_-]{16,200}$/;
+
+/** Supabase says "email not confirmed" when the password is right but the confirmation link was never used. */
+export function isUnconfirmedError(e: { code?: string; message?: string } | null | undefined): boolean {
+  return !!e && (e.code === "email_not_confirmed" || /email not confirmed/i.test(e.message ?? ""));
+}
+

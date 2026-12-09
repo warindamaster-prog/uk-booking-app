@@ -51,7 +51,7 @@ export async function runTrialEmails(db: Db, mail: Mailers, now: Date = new Date
         ? renderTrialReminderEmail({ shopName: biz.name, endsOn: formatDate(r.trial_ends_at), hasCard: !!r.stripe_subscription_id, billingUrl, supportEmail, final: kind === "final" })
         : renderTrialEndedEmail({ shopName: biz.name, billingUrl, supportEmail });
       await mail.provider("business").send({
-        from: `"Booking account" <${from}>`, to, replyTo: supportEmail, ...rendered,
+        from: `"Get It Book" <${from}>`, to, replyTo: supportEmail, ...rendered,
         idempotencyKey: `trial-${kind}:${r.business_id}`,
       });
       sent++;

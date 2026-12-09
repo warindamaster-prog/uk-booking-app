@@ -1,5 +1,12 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "Can't see it?": "หาอีเมลไม่เจอใช่ไหม",
+ "Look in your spam, junk or promotions folder. The email comes from Get It Book.": "ดูในโฟลเดอร์สแปม จังก์ หรือโปรโมชั่น อีเมลมาจากชื่อ Get It Book",
+ "It can take a few minutes. Check that you typed your email address correctly.": "อีเมลอาจมาช้าสักสองสามนาที และตรวจว่าพิมพ์ที่อยู่อีเมลถูกต้อง",
+ "Still nothing? Try logging in with the email and password you signed up with. We will send you a new link.": "ยังไม่มาอีก? ลองล็อกอินด้วยอีเมลและรหัสผ่านที่สมัครไว้ เราจะส่งลิงก์ใหม่ให้",
+ "Go to log in": "ไปหน้าล็อกอิน",
+ "Please confirm your email address first, then log in. Check your inbox, and your spam or promotions folder, for an email from Get It Book. The link works once and expires in an hour.": "กรุณายืนยันอีเมลก่อน แล้วค่อยล็อกอิน ตรวจกล่องจดหมายและโฟลเดอร์สแปมหรือโปรโมชั่นหาอีเมลจาก Get It Book ลิงก์ใช้ได้ครั้งเดียวและหมดอายุใน 1 ชั่วโมง",
+ "Please confirm your email address first, then log in. We have just sent you a new confirmation link. Check your inbox, and your spam or promotions folder, for an email from Get It Book. The link works once and expires in an hour.": "กรุณายืนยันอีเมลก่อน แล้วค่อยล็อกอิน เราเพิ่งส่งลิงก์ยืนยันใหม่ให้แล้ว ตรวจกล่องจดหมายและโฟลเดอร์สแปมหรือโปรโมชั่นหาอีเมลจาก Get It Book ลิงก์ใช้ได้ครั้งเดียวและหมดอายุใน 1 ชั่วโมง",
  "Until you add your own logo, customers see the Get It Book icon.": "จนกว่าคุณจะเพิ่มโลโก้ของร้านเอง ลูกค้าจะเห็นไอคอน Get It Book",
  "Other": "อื่นๆ",
  "Number of people": "จำนวนคน",

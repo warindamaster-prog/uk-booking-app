@@ -5,7 +5,7 @@ import { createMailers } from "./notifications/resend";
 export async function sendAccountEmail(to: string, mail: { subject: string; text: string; html: string }): Promise<void> {
   const mailers = createMailers();
   await mailers.provider("business").send({
-    from: `"Booking account" <${mailers.fromAddress("business")}>`,
+    from: `"Get It Book" <${mailers.fromAddress("business")}>`,
     to,
     ...mail,
     idempotencyKey: `account:${to}:${Date.now()}`,

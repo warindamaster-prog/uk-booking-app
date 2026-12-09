@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderConfirmEmail, renderExistingAccountEmail, renderResetEmail, TOKEN_HASH_RE } from "../auth-email";
+import { isUnconfirmedError, renderConfirmEmail, renderExistingAccountEmail, renderResetEmail, TOKEN_HASH_RE } from "../auth-email";
 
 describe("password reset email", () => {
   it("links to the confirm page and says what to do if it wasn't requested", () => {
@@ -33,5 +33,16 @@ describe("sign-up emails", () => {
     expect(r.text).toContain("https://x.test/login");
     expect(r.text).toContain("https://x.test/forgot-password");
     expect(r.text).not.toMatch(/token/i);
+  });
+});
+
+describe("isUnconfirmedError", () => {
+  it("recognises Supabase's 'email not confirmed' answer", () => {
+    expect(isUnconfirmedError({ code: "email_not_confirmed", message: "x" })).toBe(true);
+    expect(isUnconfirmedError({ message: "Email not confirmed" })).toBe(true);
+  });
+  it("does not treat a wrong password as unconfirmed", () => {
+    expect(isUnconfirmedError({ code: "invalid_credentials", message: "Invalid login credentials" })).toBe(false);
+    expect(isUnconfirmedError(null)).toBe(false);
   });
 });

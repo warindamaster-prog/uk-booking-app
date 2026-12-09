@@ -51,7 +51,7 @@ export async function runPrepaidJobs(db: Db, mail: Mailers, now: Date = new Date
       }
       if (!biz || !to) continue;
       const rendered = renderPrepaidNoticeEmail({ shopName: biz.name, endsOn: formatDate(r.current_period_end), billingUrl: `${siteUrl}/dashboard/billing`, supportEmail });
-      await mail.provider("business").send({ from: `"Booking account" <${from}>`, to, replyTo: supportEmail, ...rendered, idempotencyKey: `prepaid-${kind}:${r.business_id}:${r.current_period_end}` });
+      await mail.provider("business").send({ from: `"Get It Book" <${from}>`, to, replyTo: supportEmail, ...rendered, idempotencyKey: `prepaid-${kind}:${r.business_id}:${r.current_period_end}` });
       noticesSent++;
     } catch (e) {
       console.error("prepaid notice failed", kind, e instanceof Error ? e.message : e);
