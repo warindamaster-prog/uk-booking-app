@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { acceptsBookings, getBusinessBySlug, listBookableServices, logoUrl } from "@/lib/booking/data";
+import { acceptsBookings, getBusinessBySlug, listBookableServices, shopLogo } from "@/lib/booking/data";
 import { formatPence } from "@/lib/money";
 import { shopBase } from "@/lib/shop-base";
 import { PublicShell } from "../chrome";
@@ -21,7 +21,7 @@ export default async function BusinessPage({ params }: Props) {
   const services = acceptsBookings(business) ? await listBookableServices(business.id) : [];
 
   return (
-    <PublicShell accent={business.accent_color} base={base} name={business.name} logo={logoUrl(business.logo_path)} privacyUrl={business.privacy_notice_url} step={1} summary={{}}>
+    <PublicShell accent={business.accent_color} base={base} name={business.name} logo={shopLogo(business.logo_path)} privacyUrl={business.privacy_notice_url} step={1} summary={{}}>
       {shopPageEnabled() && (business.shop_page_show ?? []).length > 0 && (
         <Link href={base || "/"} className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-[color:var(--brand-muted,#415044)] hover:underline">← About {business.name}</Link>
       )}

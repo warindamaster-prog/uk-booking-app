@@ -18,7 +18,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const t = await getT();
   const logoUrl = business.logo_path
     ? supabase.storage.from("logos").getPublicUrl(business.logo_path).data.publicUrl
-    : null;
+    : "/default-logo.png"; // the Get It Book icon until the shop adds its own logo
 
   const { data: billing } = role === "owner"
     ? await supabase.from("business_billing").select("status, trial_ends_at, stripe_subscription_id").eq("business_id", business.id).maybeSingle()

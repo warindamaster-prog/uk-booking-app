@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { computeSlots, findAvailableDates } from "@/lib/availability";
 import { buildChoices, type Choice } from "@/lib/booking/choices";
-import { acceptsBookings, getBusinessBySlug, loadBookingContext, logoUrl } from "@/lib/booking/data";
+import { acceptsBookings, getBusinessBySlug, loadBookingContext, shopLogo } from "@/lib/booking/data";
 import { formatPence } from "@/lib/money";
 import { formatTime, formatYmd, todayYmd } from "@/lib/time";
 import { bookPageParams } from "@/lib/validation/booking";
@@ -76,7 +76,7 @@ export default async function BookPage({ params, searchParams }: Props) {
   };
 
   return (
-    <PublicShell accent={business.accent_color} base={shop} name={business.name} logo={logoUrl(business.logo_path)} privacyUrl={business.privacy_notice_url} step={chosen ? 3 : 2} summary={summary}>
+    <PublicShell accent={business.accent_color} base={shop} name={business.name} logo={shopLogo(business.logo_path)} privacyUrl={business.privacy_notice_url} step={chosen ? 3 : 2} summary={summary}>
       <div className="space-y-8">
         <div>
           <p>

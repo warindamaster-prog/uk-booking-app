@@ -1,5 +1,6 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "Until you add your own logo, customers see the Get It Book icon.": "จนกว่าคุณจะเพิ่มโลโก้ของร้านเอง ลูกค้าจะเห็นไอคอน Get It Book",
  "Other": "อื่นๆ",
  "Number of people": "จำนวนคน",
  "Change plan": "เปลี่ยนแผน",

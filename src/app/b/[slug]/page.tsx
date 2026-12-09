@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { acceptsBookings, getBusinessBySlug, listBookableServices, listOpeningTimes, listShopPhotos, logoUrl } from "@/lib/booking/data";
+import { acceptsBookings, getBusinessBySlug, listBookableServices, listOpeningTimes, listShopPhotos, shopLogo } from "@/lib/booking/data";
 import { formatPence } from "@/lib/money";
 import { groupedOpeningTimes, openingTimesFromOwn } from "@/lib/opening-hours";
 import { shopBase } from "@/lib/shop-base";
@@ -37,7 +37,7 @@ export default async function ShopPage({ params }: Props) {
   if (!shopPageEnabled() || show.size === 0) redirect(`${base}/services`);
   const on = (k: string) => show.has(k);
 
-  const logo = logoUrl(business.logo_path);
+  const logo = shopLogo(business.logo_path);
   const open = acceptsBookings(business);
   const [photos, days, services] = await Promise.all([
     on("cover") || on("gallery") ? listShopPhotos(business.id) : Promise.resolve([]),

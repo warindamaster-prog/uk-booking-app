@@ -85,7 +85,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         <p className="text-sm">{t("This is the first page customers see at {url}. The Book now button leads to your service list.", { url })}</p>
         <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-sm underline">{t("View your page")}</a>
         <GoogleLinkCard url={url} />
-        <LogoManager url={logoUrl(business.logo_path)} initial={business.name.trim().charAt(0).toUpperCase()} />
+        <LogoManager url={logoUrl(business.logo_path)} />
         <ShopPageForm defaults={{ about: b?.about ?? "", address: b?.address ?? "", additionalInfo: b?.additional_info ?? "", show: b?.shop_page_show ?? [] }}
           hoursEnabled={hoursOn} hoursOwn={own} hoursInitial={hoursInitial}>
           <PhotoManager photos={photos} max={MAX_PHOTOS} />

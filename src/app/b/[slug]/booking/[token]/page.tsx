@@ -2,7 +2,7 @@ import { cancelDepositNote, cancelRule, depositPolicyText } from "@/lib/deposit-
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getBusinessBySlug, logoUrl } from "@/lib/booking/data";
+import { getBusinessBySlug, shopLogo } from "@/lib/booking/data";
 import { byteaParam, hashToken, TOKEN_RE } from "@/lib/booking/token";
 import { formatPence } from "@/lib/money";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -52,7 +52,7 @@ export default async function BookingPage({ params, searchParams }: { params: Pr
       : !canCancel ? <p className="text-sm">Online cancellation has closed. To change or cancel, please reply to your confirmation email or contact {business.name} directly.</p> : null;
 
   return (
-    <PublicShell accent={business.accent_color} base={shop} name={business.name} logo={logoUrl(business.logo_path)} privacyUrl={business.privacy_notice_url}>
+    <PublicShell accent={business.accent_color} base={shop} name={business.name} logo={shopLogo(business.logo_path)} privacyUrl={business.privacy_notice_url}>
       <div className="space-y-4">
         <h1 className="text-[28px] font-semibold leading-tight tracking-[-1px]">{STATUS[b.status] ?? "Your booking"}</h1>
         {b.status === "pending_payment" && paid && (

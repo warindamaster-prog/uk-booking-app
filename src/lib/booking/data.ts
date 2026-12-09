@@ -62,6 +62,12 @@ export function logoUrl(path: string | null): string | null {
   return createAdminClient().storage.from("logos").getPublicUrl(path).data.publicUrl;
 }
 
+/** Shown wherever a shop has not added a logo of its own: the Get It Book icon (public/default-logo.png). */
+export const DEFAULT_LOGO = "/default-logo.png";
+export function shopLogo(path: string | null): string {
+  return logoUrl(path) ?? DEFAULT_LOGO;
+}
+
 export type ShopPhoto = { id: string; url: string };
 
 export function shopPhotoUrl(path: string): string {
