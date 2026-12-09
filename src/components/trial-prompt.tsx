@@ -24,7 +24,7 @@ function subscribe(cb: () => void) {
 }
 
 /**
- * A popup for the owner of a shop whose free trial is about to end (or has ended) with nothing paid yet. "Add a card or choose a plan" goes to
+ * A popup for the owner of a shop whose free trial is about to end (or has ended) with nothing paid yet. "Add a card and subscribe" goes to
  * Billing. "Remind me later" hides it for two days on this device (browser storage only: nothing is saved on the server).
  */
 export function TrialPrompt({ businessId, daysLeft }: { businessId: string; daysLeft: number }) {
@@ -45,11 +45,11 @@ export function TrialPrompt({ businessId, daysLeft }: { businessId: string; days
         <h2 id="trial-prompt-h" className="text-xl font-semibold">{ended ? t("Your free trial has ended") : t("Your free trial ends soon")}</h2>
         <p className="text-sm leading-6">
           {ended
-            ? t("Your booking page is closed, so customers cannot book. Add a card or choose a plan to open it again.")
-            : t("{left}. To keep your booking page open for customers, add a card or choose a plan before then. Nothing is charged during the trial.", { left: daysLeft === 1 ? t("1 day left") : t("{n} days left", { n: daysLeft }) })}
+            ? t("Your booking page is closed, so customers cannot book. Add a card and subscribe to open it again.")
+            : t("{left}. To keep your booking page open for customers, add a card and subscribe before then. Nothing is charged during the trial.", { left: daysLeft === 1 ? t("1 day left") : t("{n} days left", { n: daysLeft }) })}
         </p>
         <div className="flex flex-col gap-2">
-          <Link href="/dashboard/billing" onClick={later} className="flex min-h-12 items-center justify-center rounded-lg bg-[color:var(--brand,#34553e)] px-4 text-base font-semibold text-[color:var(--brand-on,#fff)]">{t("Add a card or choose a plan")}</Link>
+          <Link href="/dashboard/billing" onClick={later} className="flex min-h-12 items-center justify-center rounded-lg bg-[color:var(--brand,#34553e)] px-4 text-base font-semibold text-[color:var(--brand-on,#fff)]">{t("Add a card and subscribe")}</Link>
           <button type="button" onClick={later} className="min-h-12 rounded-lg px-4 text-base font-medium underline">{t("Remind me later")}</button>
         </div>
       </div>
