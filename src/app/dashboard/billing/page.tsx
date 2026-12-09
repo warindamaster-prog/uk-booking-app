@@ -10,7 +10,10 @@ import { formatDate } from "@/lib/time";
 import { intlLocale } from "@/lib/i18n/core";
 import { getLocale, getT } from "@/lib/i18n/server";
 import { manageBilling, payPrepaid, subscribe } from "./actions";
+import { promoPlanForCode } from "@/lib/promo-codes";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { CancelReductionForm } from "./cancel-form";
+import { PlanForm } from "./plan-form";
 import { SeatsForm } from "./seats-form";
 import { SmsForm } from "./sms-form";
 
@@ -26,6 +29,13 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const { count } = await supabase.from("staff").select("id", { count: "exact", head: true }).eq("business_id", business.id).eq("active", true);
   if (!b) return <main><p>{t("We couldn't find your billing details. Please contact support.")}</p></main>;
 
+  // Before subscribing the plan can be chosen again. A plan-restricted promotion code (used at sign-up) stops a move to a shorter plan.
+  const canChangePlan = b.status === "trialing" && !b.stripe_subscription_id;
+  let promoLock: ReturnType<typeof promoPlanForCode> = null;
+  if (canChangePlan) {
+    const { data: used } = await createAdminClient().from("promo_redemptions").select("code").eq("business_id", business.id).limit(1);
+    promoLock = used?.[0] ? promoPlanForCode(used[0].code) : null;
+  }
   const three = b.billing_interval === "three_year" && threeYearEnabled();
   const invoiceUrl = three && b.status === "active" ? await prepaidInvoiceUrl(b.stripe_customer_id, business.id) : null;
   const per = (three ? "month" : b.billing_interval) as "month" | "year"; // only used for the subscription plans
@@ -155,6 +165,14 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         </dl>
         {b.next_price_pence !== null && <div className="mt-2"><CancelReductionForm /></div>}
       </section>
+
+      {canChangePlan && (
+        <section aria-labelledby="change-plan-h" className="space-y-3">
+          <h2 id="change-plan-h" className="text-xl font-semibold">{t("Change plan")}</h2>
+          <p className="text-sm">{t("You can switch between monthly, yearly and the 3-year plan until you subscribe. Nothing is charged until then.")}</p>
+          <PlanForm current={b.billing_interval as "month" | "year" | "three_year"} seats={b.staff_seats} smsPacks={b.sms_packs} threeYearOn={threeYearEnabled()} promoLock={promoLock} />
+        </section>
+      )}
 
       <section aria-labelledby="team-h" className="space-y-3">
         <h2 id="team-h" className="text-xl font-semibold">{t("Change team size")}</h2>

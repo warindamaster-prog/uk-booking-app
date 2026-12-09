@@ -1,5 +1,16 @@
 // Thai translations for the owner side. Key = English text.
 export const TH: Record<string, string> = {
+ "Change plan": "เปลี่ยนแผน",
+ "Plan": "แผน",
+ "You can switch between monthly, yearly and the 3-year plan until you subscribe. Nothing is charged until then.": "คุณสลับระหว่างรายเดือน รายปี และแผน 3 ปีได้จนกว่าจะสมัครใช้งาน ยังไม่มีการเรียกเก็บเงินจนกว่าจะสมัคร",
+ "Your plan has been changed. Nothing is charged until you subscribe.": "เปลี่ยนแผนแล้ว ยังไม่มีการเรียกเก็บเงินจนกว่าคุณจะสมัครใช้งาน",
+ "You can change your plan here until you subscribe. After that, please contact support.": "คุณเปลี่ยนแผนที่นี่ได้จนกว่าจะสมัครใช้งาน หลังจากนั้นกรุณาติดต่อฝ่ายสนับสนุน",
+ "SMS packs are not part of the 3-year plan. Remove them first.": "แพ็กเกจ SMS ไม่รวมอยู่ในแผน 3 ปี กรุณาลบออกก่อน",
+ "Not available with your promotion code.": "ใช้ไม่ได้กับโค้ดโปรโมชั่นของคุณ",
+ "Your promotion code is for the yearly plan, so you cannot choose a shorter plan.": "โค้ดโปรโมชั่นของคุณใช้กับแผนรายปี จึงเลือกแผนที่สั้นกว่าไม่ได้",
+ "Your promotion code is for the monthly plan, so you cannot choose a shorter plan.": "โค้ดโปรโมชั่นของคุณใช้กับแผนรายเดือน จึงเลือกแผนที่สั้นกว่าไม่ได้",
+ "Your promotion code is for the 3-year plan, so you cannot choose a shorter plan.": "โค้ดโปรโมชั่นของคุณใช้กับแผน 3 ปี จึงเลือกแผนที่สั้นกว่าไม่ได้",
+ "The 3-year plan needs at least 3 staff. Change your team size first.": "แผน 3 ปีต้องมีทีมอย่างน้อย 3 คน กรุณาเปลี่ยนจำนวนทีมก่อน",
  "Remind me later": "เตือนฉันภายหลัง",
  "Your free trial has ended": "ช่วงทดลองฟรีสิ้นสุดแล้ว",
  "Your free trial ends soon": "ช่วงทดลองฟรีใกล้สิ้นสุด",

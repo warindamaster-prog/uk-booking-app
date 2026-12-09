@@ -6,7 +6,8 @@ import { requireOwner } from "@/lib/auth";
 import { billingEnabled } from "@/lib/billing";
 import type { FormState } from "@/lib/form";
 import { formatPence } from "@/lib/money";
-import { isValidSeats, isValidSmsPacks, PRICING, pricePence, type BillingInterval } from "@/lib/pricing";
+import { isValidSeats, isValidSmsPacks, PRICING, pricePence, type BillingInterval, type PlanInterval } from "@/lib/pricing";
+import { planChangeBlockedByPromo, promoPlanForCode } from "@/lib/promo-codes";
 import { planSeatChange } from "@/lib/stripe/billing";
 import { billingStripeReady, chargeForExtraSeats, openBillingPortal, prepaidStripeReady, setSubscriptionSeats, setSubscriptionSmsPacks, smsStripeReady, startPrepaidCheckout, startSubscriptionCheckout } from "@/lib/stripe/billing-service";
 import { summariseSeatChange, summariseSmsChange } from "@/lib/seat-change";
@@ -272,4 +273,41 @@ export async function manageBilling(): Promise<void> {
     redirect("/dashboard/billing?error=failed");
   }
   redirect(url);
+}
+
+/**
+ * Choose monthly, yearly or the 3-year plan again. Only before the shop has subscribed (during the free trial): nothing has been charged and
+ * Stripe knows nothing yet, so only our own record changes. A shop that used a plan-restricted promotion code cannot move to a shorter plan.
+ */
+export async function changePlan(_: FormState, formData: FormData): Promise<FormState> {
+  const { business } = await requireOwner();
+  const target = String(formData.get("interval") ?? "");
+  if (target !== "month" && target !== "year" && target !== "three_year") return { error: "Choose a plan" };
+  if (target === "three_year" && !threeYearEnabled()) return { error: "Choose a plan" };
+  const to: PlanInterval = target;
+
+  const admin = createAdminClient();
+  const { data: b } = await admin.from("business_billing")
+    .select("status, stripe_subscription_id, staff_seats, sms_packs, next_sms_packs, billing_interval").eq("business_id", business.id).single();
+  if (!b) return { error: GENERIC };
+  if (b.status !== "trialing" || b.stripe_subscription_id) return { error: "You can change your plan here until you subscribe. After that, please contact support." };
+  if (to === b.billing_interval) return { message: "Saved." };
+
+  if (to === "three_year") {
+    if (b.staff_seats < PRICING.threeYearMinSeats) return { error: `The 3-year plan needs at least ${PRICING.threeYearMinSeats} staff. Change your team size first.` };
+    if (b.sms_packs > 0 || b.next_sms_packs !== null) return { error: "SMS packs are not part of the 3-year plan. Remove them first." };
+  }
+  const { data: used } = await admin.from("promo_redemptions").select("code").eq("business_id", business.id).limit(1);
+  const lock = used?.[0] ? promoPlanForCode(used[0].code) : null;
+  if (planChangeBlockedByPromo(lock, to)) {
+    return { error: `Your promotion code is for the ${lock === "year" ? "yearly" : lock === "month" ? "monthly" : "3-year"} plan, so you cannot choose a shorter plan.` };
+  }
+
+  const packs = to === "three_year" ? 0 : b.sms_packs;
+  const { data: changed, error } = await admin.from("business_billing")
+    .update({ billing_interval: to, current_price_pence: pricePence(b.staff_seats, to, packs) })
+    .eq("business_id", business.id).eq("status", "trialing").is("stripe_subscription_id", null).select("business_id");
+  if (error || !changed?.length) { console.error("change plan failed", error?.message); return { error: GENERIC }; }
+  refresh();
+  return { message: "Your plan has been changed. Nothing is charged until you subscribe." };
 }

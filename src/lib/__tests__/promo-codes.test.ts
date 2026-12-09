@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePromoCodes, promoEmailKey, trialDaysForCode } from "../promo-codes";
+import { parsePromoCodes, planChangeBlockedByPromo, promoEmailKey, promoPlanForCode, trialDaysForCode } from "../promo-codes";
 
 const setting = "EMCHAMBER:90:2027-11-30:year, FRIEND:120 ,bad,X:0,TOOLONG:9999,BAD DATE:90:soon,ODD:90::weekly";
 const now = new Date("2026-12-01T12:00:00Z");
@@ -34,5 +34,20 @@ describe("promoEmailKey", () => {
   });
   it("keeps dots and +tags for other providers (they can be different mailboxes)", () => {
     expect(promoEmailKey("li.ly+a@example.com")).toBe("li.ly+a@example.com");
+  });
+});
+
+describe("plan change after a restricted promotion code", () => {
+  it("finds the plan a stored code is restricted to", () => {
+    expect(promoPlanForCode("emchamber", "EMCHAMBER:90:2027-11-30:year")).toBe("year");
+    expect(promoPlanForCode("FRIEND", "FRIEND:90")).toBeNull();
+    expect(promoPlanForCode("GONE", "EMCHAMBER:90:2027-11-30:year")).toBeNull();
+  });
+  it("allows the same or a longer plan, never a shorter one", () => {
+    expect(planChangeBlockedByPromo(null, "month")).toBe(false);
+    expect(planChangeBlockedByPromo("year", "year")).toBe(false);
+    expect(planChangeBlockedByPromo("year", "three_year")).toBe(false);
+    expect(planChangeBlockedByPromo("year", "month")).toBe(true);
+    expect(planChangeBlockedByPromo("three_year", "year")).toBe(true);
   });
 });

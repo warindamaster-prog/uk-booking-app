@@ -47,3 +47,18 @@ export function promoEmailKey(email: string): string {
   }
   return `${local}@${domain}`;
 }
+
+/** The plan a stored promotion code is restricted to (null when it has no restriction or is no longer in the setting). */
+export function promoPlanForCode(code: string, setting: string | undefined = process.env.TRIAL_CODES): PromoPlan | null {
+  return parsePromoCodes(setting).find((c) => c.code === code.trim().toUpperCase())?.plan ?? null;
+}
+
+const PLAN_RANK: Record<PromoPlan, number> = { month: 0, year: 1, three_year: 2 };
+
+/**
+ * A shop that took a longer trial with a plan-restricted code may keep that plan or move to a longer one, but not to a shorter one
+ * before it has paid (otherwise the code's condition could be dodged by switching after sign-up).
+ */
+export function planChangeBlockedByPromo(lock: PromoPlan | null, target: PromoPlan): boolean {
+  return lock !== null && PLAN_RANK[target] < PLAN_RANK[lock];
+}
