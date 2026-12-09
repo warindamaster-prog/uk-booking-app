@@ -31,8 +31,13 @@ export function LogoManager({ url }: { url: string | null }) {
     <section aria-labelledby="logo-h" className="space-y-3">
       <h2 id="logo-h" className="text-xl font-semibold">{t("Logo")}</h2>
       <div className="flex flex-wrap items-center gap-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url ?? "/default-logo.png"} alt="" width={64} height={64} className="h-16 w-16 rounded-xl border border-neutral-300 object-cover" />
+        {url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={url} alt="" width={64} height={64} className="h-16 w-16 rounded-xl border border-neutral-300 object-cover" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src="/default-logo-full.png" alt="" width={145} height={64} className="h-16 w-auto" />
+        )}
         <div className="space-y-1">
           <label htmlFor="logo-file" className={`inline-flex min-h-11 cursor-pointer items-center rounded-lg bg-[color:var(--brand,#34553e)] px-5 text-sm font-semibold text-[color:var(--brand-on,#fff)] focus-within:ring-2 focus-within:ring-[color:var(--brand-ring,#397451)] ${busy ? "pointer-events-none opacity-60" : ""}`}>
             {busy ? t("Uploading…") : url ? t("Change logo") : t("+ Add logo")}

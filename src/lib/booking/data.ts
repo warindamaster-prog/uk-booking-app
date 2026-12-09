@@ -1,3 +1,4 @@
+import { DEFAULT_LOGO_FULL } from "@/lib/default-logo";
 import { shopColorsEnabled } from "@/lib/theme";
 import { shopHoursEnabled, shopPageEnabled } from "@/lib/shop-page-switch";
 import { openingTimes, type OpeningDay } from "@/lib/opening-hours";
@@ -62,10 +63,9 @@ export function logoUrl(path: string | null): string | null {
   return createAdminClient().storage.from("logos").getPublicUrl(path).data.publicUrl;
 }
 
-/** Shown wherever a shop has not added a logo of its own: the Get It Book icon (public/default-logo.png). */
-export const DEFAULT_LOGO = "/default-logo.png";
+/** The logo for a shop's public pages: its own, or the full Get It Book logo when it has not added one. */
 export function shopLogo(path: string | null): string {
-  return logoUrl(path) ?? DEFAULT_LOGO;
+  return logoUrl(path) ?? DEFAULT_LOGO_FULL;
 }
 
 export type ShopPhoto = { id: string; url: string };

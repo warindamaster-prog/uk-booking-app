@@ -1,3 +1,4 @@
+import { DEFAULT_LOGO_FULL } from "@/lib/default-logo";
 import { themeStyle } from "@/lib/theme";
 import Link from "next/link";
 import { DM_Sans } from "next/font/google";
@@ -32,7 +33,11 @@ export function PublicShell({ base, accent, name, logo, privacyUrl, step, summar
       <header className="border-b border-[color:var(--brand-line,#e3e8de)] bg-[#fffefa]">
         <div className="mx-auto flex min-h-20 max-w-[1100px] items-center justify-between gap-4 px-5 py-3 lg:px-8">
           <Link href={base || "/"} className="flex min-h-11 items-center gap-3">
-            {logo ? (
+            {logo === DEFAULT_LOGO_FULL ? (
+              // The full Get It Book logo is wide: it is shown at its own proportions, not squeezed into a square.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logo} alt="" width={120} height={53} className="h-14 w-auto" />
+            ) : logo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logo} alt="" width={44} height={44} className="h-11 w-11 rounded-xl object-cover" />
             ) : (

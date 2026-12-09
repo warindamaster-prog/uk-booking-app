@@ -1,3 +1,4 @@
+import { DEFAULT_LOGO_ICON } from "@/lib/default-logo";
 import type { Metadata } from "next";
 import { themeStyle } from "@/lib/theme";
 import Link from "next/link";
@@ -18,7 +19,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const t = await getT();
   const logoUrl = business.logo_path
     ? supabase.storage.from("logos").getPublicUrl(business.logo_path).data.publicUrl
-    : "/default-logo.png"; // the Get It Book icon until the shop adds its own logo
+    : DEFAULT_LOGO_ICON; // the Get It Book icon (small space) until the shop adds its own logo
 
   const { data: billing } = role === "owner"
     ? await supabase.from("business_billing").select("status, trial_ends_at, stripe_subscription_id").eq("business_id", business.id).maybeSingle()

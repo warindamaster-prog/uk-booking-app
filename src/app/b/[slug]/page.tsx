@@ -1,3 +1,4 @@
+import { DEFAULT_LOGO_FULL } from "@/lib/default-logo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -150,7 +151,10 @@ export default async function ShopPage({ params }: Props) {
 
         <aside className="min-w-0 lg:pt-1">
           <div className="rounded-2xl border border-[color:var(--brand-line,#dce2d4)] bg-white p-6 shadow-[0_10px_40px_-22px_#46553c50] lg:sticky lg:top-6">
-            {logo ? (
+            {logo === DEFAULT_LOGO_FULL ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logo} alt="" width={147} height={64} className="mb-6 h-16 w-auto" />
+            ) : logo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logo} alt="" width={56} height={56} className="mb-6 h-14 w-14 rounded-2xl border border-[color:var(--brand-line,#e5e9df)] object-cover" />
             ) : (
